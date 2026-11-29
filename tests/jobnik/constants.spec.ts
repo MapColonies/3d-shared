@@ -6,8 +6,8 @@ describe('jobnik constants', () => {
     expect(JOB_TYPES).toEqual({ ingestion: '3D-Ingestion', delete: '3D-Delete' });
   });
 
-  it('should define the 10 unique stage types', () => {
-    expect(new Set(Object.values(STAGE_TYPES)).size).toBe(10);
+  it('should define the 9 unique stage types', () => {
+    expect(new Set(Object.values(STAGE_TYPES)).size).toBe(9);
   });
 
   it('should support the FS and S3 storage providers', () => {

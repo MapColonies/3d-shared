@@ -43,14 +43,13 @@ export interface Jobs3D {
 }
 
 export interface Stages3D {
-  [STAGE_TYPES.validateShapefiles]: StageDefinition<ValidateShapefilesTask>;
+  [STAGE_TYPES.validation]: StageDefinition<ValidateShapefilesTask>;
   [STAGE_TYPES.extract3tz]: StageDefinition<Extract3tzTask>;
-  [STAGE_TYPES.planUpload]: StageDefinition<PlanUploadTask>;
+  [STAGE_TYPES.createUploadTasks]: StageDefinition<PlanUploadTask>;
   [STAGE_TYPES.uploadFiles]: StageDefinition<UploadFilesTask>;
-  [STAGE_TYPES.deleteTempFiles]: StageDefinition<DeleteFilesTask>;
+  [STAGE_TYPES.deleteExtracted3tz]: StageDefinition<DeleteFilesTask>;
   [STAGE_TYPES.insertParts]: StageDefinition<InsertPartsTask>;
-  [STAGE_TYPES.insertRecord]: StageDefinition<InsertRecordTask>;
-  [STAGE_TYPES.deleteModelFiles]: StageDefinition<DeleteFilesTask>;
+  [STAGE_TYPES.finalize]: StageDefinition<InsertRecordTask | ModelTask>;
+  [STAGE_TYPES.deleteFiles]: StageDefinition<DeleteFilesTask>;
   [STAGE_TYPES.deleteParts]: StageDefinition<ModelTask>;
-  [STAGE_TYPES.deleteRecord]: StageDefinition<ModelTask>;
 }

@@ -6,16 +6,15 @@ export const JOB_TYPES = {
 export type JobType3D = (typeof JOB_TYPES)[keyof typeof JOB_TYPES];
 
 export const STAGE_TYPES = {
-  validateShapefiles: 'validate-shapefiles',
+  validation: 'validation',
   extract3tz: 'extract-3tz',
-  planUpload: 'plan-upload',
+  createUploadTasks: 'create-upload-tasks',
   uploadFiles: 'upload-files',
-  deleteTempFiles: 'delete-temp-files',
+  deleteExtracted3tz: 'delete-extracted-3tz',
   insertParts: 'insert-parts',
-  insertRecord: 'insert-record',
-  deleteModelFiles: 'delete-model-files',
+  finalize: 'finalize',
+  deleteFiles: 'delete-files',
   deleteParts: 'delete-parts',
-  deleteRecord: 'delete-record',
 } as const;
 
 export type StageType3D = (typeof STAGE_TYPES)[keyof typeof STAGE_TYPES];
@@ -28,5 +27,3 @@ export const STORAGE_PROVIDERS = {
 /* eslint-enable @typescript-eslint/naming-convention */
 
 export type StorageProvider = (typeof STORAGE_PROVIDERS)[keyof typeof STORAGE_PROVIDERS];
-
-export const PRODUCT_VERSION = 1;

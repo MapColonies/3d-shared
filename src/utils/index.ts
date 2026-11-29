@@ -1,4 +1,4 @@
 export * from './typeUtils';
 export * from './shapeMetadata';
-export * from './text';
+export * from './productName';
 export * from './epsg';

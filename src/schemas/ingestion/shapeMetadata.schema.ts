@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
 import { isEpsgCode } from '../../utils/epsg';
-import { simplifyWhitespace } from '../../utils/text';
+import { simplifyProductName } from '../../utils/productName';
 import { SHAPE_METADATA_FIELDS, SHAPE_METADATA_LIST_SEPARATOR } from '../../constants/ingestion/shapeMetadata';
 import {
   MESSAGES,
@@ -30,7 +30,7 @@ const srsIdSchema = textSchema.pipe(z.string().refine(isEpsgCode, MESSAGES.srsId
 
 const productNameSchema = z
   .string({ errorMap: errorMap(MESSAGES.text) })
-  .transform(simplifyWhitespace)
+  .transform(simplifyProductName)
   .pipe(
     z
       .string()
