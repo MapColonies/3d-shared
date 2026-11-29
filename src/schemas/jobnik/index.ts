@@ -1,3 +1,11 @@
-export * from './common.schema';
-export * from './tasks.schema';
-export * from './jobs.schema';
+export { jobDataSchema } from './jobs.schema';
+export {
+  validateShapefilesTaskSchema,
+  extract3tzTaskSchema,
+  planUploadTaskSchema,
+  uploadFilesTaskSchema,
+  deleteFilesTaskSchema,
+  insertPartsTaskSchema,
+  insertRecordTaskSchema,
+  modelTaskSchema,
+} from './tasks.schema';

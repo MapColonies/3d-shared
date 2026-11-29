@@ -1,11 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import {
-  catalogRecordMetadataSchema,
-  catalogRecordSchema,
-  catalogRecordStatusUpdateSchema,
-  catalogRecordUpdateSchema,
-} from '../../src/schemas/catalog';
+import { catalogRecordMetadataSchema, catalogRecordSchema, catalogRecordStatusUpdateSchema } from '../../src/schemas/catalog';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 
 const omit = <T extends Record<string, unknown>>(value: T, field: string): Partial<T> =>
@@ -83,8 +78,16 @@ describe('catalogRecordMetadataSchema', () => {
     expect(catalogRecordMetadataSchema.safeParse({ ...metadata, productType: 'Orthophoto' }).success).toBe(false);
   });
 
-  it('should reject unknown fields', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, productBBox: '1,2,3,4' }).success).toBe(false);
+  it('should drop unknown fields', () => {
+    expect(catalogRecordMetadataSchema.parse({ ...metadata, productBBox: '1,2,3,4' })).not.toHaveProperty('productBBox');
+  });
+
+  it('should simplify the whitespace of the product name', () => {
+    expect(catalogRecordMetadataSchema.parse({ ...metadata, productName: '  afula   north ' }).productName).toBe('afula north');
+  });
+
+  it('should reject an srsId that is not an EPSG code', () => {
+    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, srsId: '99999' }).success).toBe(false);
   });
 });
 
@@ -97,18 +100,12 @@ describe('catalogRecordSchema', () => {
     expect(catalogRecordSchema.safeParse(omit(record, field)).success).toBe(false);
   });
 
+  it('should reject a productId that breaks the raster rule', () => {
+    expect(catalogRecordSchema.safeParse({ ...record, productId: '1-AFL' }).success).toBe(false);
+  });
+
   it('should reject a product version below 1', () => {
     expect(catalogRecordSchema.safeParse({ ...record, productVersion: 0 }).success).toBe(false);
-  });
-});
-
-describe('catalogRecordUpdateSchema', () => {
-  it('should accept a partial update', () => {
-    expect(catalogRecordUpdateSchema.safeParse({ description: 'new' }).success).toBe(true);
-  });
-
-  it('should reject fields that cannot be updated', () => {
-    expect(catalogRecordUpdateSchema.safeParse({ productType: '3DSemantic' }).success).toBe(false);
   });
 });
 

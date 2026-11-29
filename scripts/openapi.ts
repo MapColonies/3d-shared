@@ -1,30 +1,15 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { OpenAPIRegistry, OpenApiGeneratorV3, extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
+import { OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
 import { stringify } from 'yaml';
-import { z } from 'zod';
-import {
-  catalogRecordMetadataSchema,
-  catalogRecordSchema,
-  catalogRecordStatusUpdateSchema,
-  catalogRecordUpdateSchema,
-  linkSchema,
-  productTypeSchema,
-  recordStatusSchema,
-} from '../src/schemas/catalog';
-
-extendZodWithOpenApi(z);
+import { catalogRecordMetadataSchema, catalogRecordSchema, catalogRecordStatusUpdateSchema } from '../src/schemas/catalog';
 
 const CATALOG_RECORD_OPENAPI_PATH = join(__dirname, '..', 'openapi', 'catalogRecord.yaml');
 
 const buildCatalogRecordOpenApi = (): string => {
   const registry = new OpenAPIRegistry();
-  registry.register('productType', productTypeSchema);
-  registry.register('recordStatus', recordStatusSchema);
-  registry.register('link', linkSchema);
   registry.register('catalogRecordMetadata', catalogRecordMetadataSchema);
   registry.register('catalogRecord', catalogRecordSchema);
-  registry.register('catalogRecordUpdate', catalogRecordUpdateSchema);
   registry.register('catalogRecordStatusUpdate', catalogRecordStatusUpdateSchema);
 
   const document = new OpenApiGeneratorV3(registry.definitions).generateComponents();

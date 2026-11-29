@@ -7,10 +7,10 @@ import {
   jobDataSchema,
   modelTaskSchema,
   planUploadTaskSchema,
-  relativePathSchema,
   uploadFilesTaskSchema,
   validateShapefilesTaskSchema,
 } from '../../src/schemas/jobnik';
+import { relativePathSchema } from '../../src/schemas/jobnik/common.schema';
 
 const modelId = '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10';
 
@@ -98,10 +98,23 @@ describe('task schemas', () => {
     expect(modelTaskSchema.safeParse({ modelId: 'afula' }).success).toBe(false);
   });
 
-  it('should read the record dates from their ISO strings', () => {
-    const result = insertRecordTaskSchema.parse({ modelId, tilesetFilename: 'tileset.json', metadata, footprint, region: ['France'] });
+  it('should reject record dates that are not ISO date-times', () => {
+    const task = {
+      modelId,
+      tilesetFilename: 'tileset.json',
+      metadata: { ...metadata, imagingTimeBeginUTC: '06/07/2025' },
+      footprint,
+      region: ['France'],
+    };
 
-    expect(result.metadata.imagingTimeBeginUTC).toEqual(new Date('2025-07-06T00:00:00.000Z'));
+    expect(insertRecordTaskSchema.safeParse(task).success).toBe(false);
+  });
+
+  it('should compare the imaging dates in time and not as text', () => {
+    const changes = { imagingTimeBeginUTC: '2025-07-08T02:00:00+03:00', imagingTimeEndUTC: '2025-07-08T00:00:00.000Z' };
+    const task = { modelId, tilesetFilename: 'tileset.json', metadata: { ...metadata, ...changes }, footprint, region: ['France'] };
+
+    expect(insertRecordTaskSchema.safeParse(task).success).toBe(true);
   });
 
   const insertRecord = (changes: Record<string, unknown>): unknown => ({
