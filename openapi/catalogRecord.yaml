@@ -281,12 +281,4 @@ components:
             - creationDate
             - updateDate
             - links
-    catalogRecordStatusUpdate:
-      type: object
-      properties:
-        productStatus:
-          $ref: "#/components/schemas/recordStatus"
-      required:
-        - productStatus
-      additionalProperties: false
   parameters: {}

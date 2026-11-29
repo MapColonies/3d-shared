@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { catalogRecordMetadataSchema, catalogRecordSchema, catalogRecordStatusUpdateSchema } from '../../src/schemas/catalog';
+import { catalogRecordMetadataSchema, catalogRecordSchema } from '../../src/schemas/catalog';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 
 const omit = <T extends Record<string, unknown>>(value: T, field: string): Partial<T> =>
@@ -104,18 +104,12 @@ describe('catalogRecordSchema', () => {
     expect(catalogRecordSchema.safeParse({ ...record, productId: '1-AFL' }).success).toBe(false);
   });
 
+  it('should reject an unknown product status', () => {
+    expect(catalogRecordSchema.safeParse({ ...record, productStatus: 'DRAFT' }).success).toBe(false);
+  });
+
   it('should reject a product version below 1', () => {
     expect(catalogRecordSchema.safeParse({ ...record, productVersion: 0 }).success).toBe(false);
-  });
-});
-
-describe('catalogRecordStatusUpdateSchema', () => {
-  it('should accept a known status', () => {
-    expect(catalogRecordStatusUpdateSchema.safeParse({ productStatus: 'PUBLISHED' }).success).toBe(true);
-  });
-
-  it('should reject an unknown status', () => {
-    expect(catalogRecordStatusUpdateSchema.safeParse({ productStatus: 'DRAFT' }).success).toBe(false);
   });
 });
 

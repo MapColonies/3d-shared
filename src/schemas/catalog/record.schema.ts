@@ -76,5 +76,3 @@ export const catalogRecordSchema = catalogRecordMetadataSchema
     links: z.array(linkSchema).describe('Links of the product'),
   })
   .openapi('catalogRecord');
-
-export const catalogRecordStatusUpdateSchema = z.object({ productStatus: recordStatusSchema }).strict().openapi('catalogRecordStatusUpdate');

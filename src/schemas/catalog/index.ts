@@ -1,1 +1,1 @@
-export { catalogRecordMetadataSchema, catalogRecordSchema, catalogRecordStatusUpdateSchema } from './record.schema';
+export { catalogRecordMetadataSchema, catalogRecordSchema } from './record.schema';
