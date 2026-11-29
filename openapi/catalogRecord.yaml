@@ -5,6 +5,11 @@ info:
 paths: {}
 components:
   schemas:
+    productName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: Name of product
     productType:
       type: string
       enum:
@@ -16,180 +21,223 @@ components:
         - QuantizedMeshDSMBest
         - 3DPointCloud
       description: Type of 3D product
+    productSubType:
+      type: string
+      nullable: true
+      description: Sub-type of the product within the product type
+    description:
+      type: string
+      nullable: true
+      maxLength: 500
+      description: Description and comments
+    imagingTimeBeginUTC:
+      type: string
+      format: date-time
+      description: Oldest imaging date of the parts
+    imagingTimeEndUTC:
+      type: string
+      format: date-time
+      description: Newest imaging date of the parts
+    minResolutionMeter:
+      type: number
+      minimum: 0.01
+      maximum: 8000
+      description: Minimum resolution in meters
+    maxResolutionMeter:
+      type: number
+      minimum: 0.01
+      maximum: 8000
+      description: Maximum resolution in meters
+    maxAbsoluteAccuracyCEP90:
+      type: number
+      minimum: 0
+      maximum: 999
+      description: Maximum absolute CEP90 horizontal accuracy
+    maxAbsoluteAccuracyLEP90:
+      type: number
+      minimum: 0
+      maximum: 999
+      description: Maximum absolute LEP90 vertical accuracy
+    maxAbsoluteAccuracySEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 250
+      description: Maximum absolute SEP90 spherical accuracy
+    maxRelativeAccuracyCEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 999
+      description: Maximum relative CEP90 horizontal accuracy
+    maxRelativeAccuracyLEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 999
+      description: Maximum relative LEP90 vertical accuracy
+    maxRelativeAccuracySEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 100
+      description: Maximum relative SEP90 spherical accuracy
+    sensors:
+      type: array
+      items:
+        type: string
+        minLength: 1
+      minItems: 1
+      description: Sensors used for the product
+    footprint:
+      anyOf:
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - Polygon
+            coordinates:
+              type: array
+              items:
+                type: array
+                items:
+                  anyOf:
+                    - type: array
+                      items:
+                        type: number
+                      minItems: 2
+                      maxItems: 2
+                    - type: array
+                      items:
+                        type: number
+                      minItems: 3
+                      maxItems: 3
+                minItems: 4
+          required:
+            - type
+            - coordinates
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - MultiPolygon
+            coordinates:
+              type: array
+              items:
+                type: array
+                items:
+                  type: array
+                  items:
+                    anyOf:
+                      - type: array
+                        items:
+                          type: number
+                        minItems: 2
+                        maxItems: 2
+                      - type: array
+                        items:
+                          type: number
+                        minItems: 3
+                        maxItems: 3
+                  minItems: 4
+          required:
+            - type
+            - coordinates
+      description: Geographic demarcation of the product
+    srsId:
+      type: string
+      description: EPSG code of the reference system
+    srsName:
+      type: string
+      minLength: 1
+      description: Name of the reference system
+    region:
+      type: array
+      items:
+        type: string
+        minLength: 1
+      minItems: 1
+      description: Regions included in the product
+    classification:
+      type: string
+      pattern: ^[a-zA-Z0-9]+$
+      description: Classification of the product
+    productionSystem:
+      type: string
+      minLength: 1
+      description: Production system
+    productionSystemVersion:
+      type: string
+      minLength: 1
+      maxLength: 20
+      description: Version of the production system
+    productionDate:
+      type: string
+      format: date-time
+      description: Production date of the product
+    producerName:
+      type: string
+      minLength: 1
+      description: Name of the producer (product owner)
+    keywords:
+      type: string
+      nullable: true
+      description: Keywords of the product
     catalogRecordMetadata:
       type: object
       properties:
         productName:
-          type: string
-          minLength: 1
-          maxLength: 120
-          description: Name of product
+          $ref: "#/components/schemas/productName"
         productType:
           $ref: "#/components/schemas/productType"
         productSubType:
-          type: string
-          nullable: true
-          description: Sub-type of the product within the product type
+          $ref: "#/components/schemas/productSubType"
         description:
-          type: string
-          nullable: true
-          maxLength: 500
-          description: Description and comments
+          $ref: "#/components/schemas/description"
         imagingTimeBeginUTC:
-          type: string
-          format: date-time
-          description: Oldest imaging date of the parts
+          $ref: "#/components/schemas/imagingTimeBeginUTC"
         imagingTimeEndUTC:
-          type: string
-          format: date-time
-          description: Newest imaging date of the parts
+          $ref: "#/components/schemas/imagingTimeEndUTC"
         minResolutionMeter:
-          type: number
-          minimum: 0.01
-          maximum: 8000
-          description: Minimum resolution in meters
+          $ref: "#/components/schemas/minResolutionMeter"
         maxResolutionMeter:
-          type: number
-          minimum: 0.01
-          maximum: 8000
-          description: Maximum resolution in meters
+          $ref: "#/components/schemas/maxResolutionMeter"
         maxAbsoluteAccuracyCEP90:
-          type: number
-          minimum: 0
-          maximum: 999
-          description: Maximum absolute CEP90 horizontal accuracy
+          $ref: "#/components/schemas/maxAbsoluteAccuracyCEP90"
         maxAbsoluteAccuracyLEP90:
-          type: number
-          minimum: 0
-          maximum: 999
-          description: Maximum absolute LEP90 vertical accuracy
+          $ref: "#/components/schemas/maxAbsoluteAccuracyLEP90"
         maxAbsoluteAccuracySEP90:
-          type: number
-          nullable: true
-          minimum: 0
-          maximum: 250
-          description: Maximum absolute SEP90 spherical accuracy
+          $ref: "#/components/schemas/maxAbsoluteAccuracySEP90"
         maxRelativeAccuracyCEP90:
-          type: number
-          nullable: true
-          minimum: 0
-          maximum: 999
-          description: Maximum relative CEP90 horizontal accuracy
+          $ref: "#/components/schemas/maxRelativeAccuracyCEP90"
         maxRelativeAccuracyLEP90:
-          type: number
-          nullable: true
-          minimum: 0
-          maximum: 999
-          description: Maximum relative LEP90 vertical accuracy
+          $ref: "#/components/schemas/maxRelativeAccuracyLEP90"
         maxRelativeAccuracySEP90:
-          type: number
-          nullable: true
-          minimum: 0
-          maximum: 100
-          description: Maximum relative SEP90 spherical accuracy
+          $ref: "#/components/schemas/maxRelativeAccuracySEP90"
         sensors:
-          type: array
-          items:
-            type: string
-            minLength: 1
-          minItems: 1
-          description: Sensors used for the product
+          $ref: "#/components/schemas/sensors"
         footprint:
-          anyOf:
-            - type: object
-              properties:
-                type:
-                  type: string
-                  enum:
-                    - Polygon
-                coordinates:
-                  type: array
-                  items:
-                    type: array
-                    items:
-                      anyOf:
-                        - type: array
-                          items:
-                            type: number
-                          minItems: 2
-                          maxItems: 2
-                        - type: array
-                          items:
-                            type: number
-                          minItems: 3
-                          maxItems: 3
-                    minItems: 4
-              required:
-                - type
-                - coordinates
-            - type: object
-              properties:
-                type:
-                  type: string
-                  enum:
-                    - MultiPolygon
-                coordinates:
-                  type: array
-                  items:
-                    type: array
-                    items:
-                      type: array
-                      items:
-                        anyOf:
-                          - type: array
-                            items:
-                              type: number
-                            minItems: 2
-                            maxItems: 2
-                          - type: array
-                            items:
-                              type: number
-                            minItems: 3
-                            maxItems: 3
-                      minItems: 4
-              required:
-                - type
-                - coordinates
-          description: Geographic demarcation of the product
+          $ref: "#/components/schemas/footprint"
         srsId:
-          type: string
-          description: EPSG code of the reference system
+          $ref: "#/components/schemas/srsId"
         srsName:
-          type: string
-          minLength: 1
-          description: Name of the reference system
+          $ref: "#/components/schemas/srsName"
         region:
-          type: array
-          items:
-            type: string
-            minLength: 1
-          minItems: 1
-          description: Regions included in the product
+          $ref: "#/components/schemas/region"
         classification:
-          type: string
-          pattern: ^[a-zA-Z0-9]+$
-          description: Classification of the product
+          $ref: "#/components/schemas/classification"
         productionSystem:
-          type: string
-          minLength: 1
-          description: Production system
+          $ref: "#/components/schemas/productionSystem"
         productionSystemVersion:
-          type: string
-          minLength: 1
-          maxLength: 20
-          description: Version of the production system
+          $ref: "#/components/schemas/productionSystemVersion"
         productionDate:
-          type: string
-          format: date-time
-          description: Production date of the product
+          $ref: "#/components/schemas/productionDate"
         producerName:
-          type: string
-          minLength: 1
-          description: Name of the producer (product owner)
+          $ref: "#/components/schemas/producerName"
         keywords:
-          type: string
-          nullable: true
-          description: Keywords of the product
+          $ref: "#/components/schemas/keywords"
       required:
         - productName
         - productType
@@ -209,76 +257,9 @@ components:
         - productionSystemVersion
         - productionDate
         - producerName
-    recordStatus:
-      type: string
-      enum:
-        - PUBLISHED
-        - UNPUBLISHED
-        - BEING_DELETED
-      description: The status of the record
-    link:
-      type: object
-      properties:
-        name:
-          type: string
-          nullable: true
-        description:
-          type: string
-          nullable: true
-        protocol:
-          type: string
-          minLength: 1
-        url:
-          type: string
-          format: uri
-      required:
-        - protocol
-        - url
       additionalProperties: false
-    catalogRecord:
-      allOf:
-        - $ref: "#/components/schemas/catalogRecordMetadata"
-        - type: object
-          properties:
-            id:
-              type: string
-              format: uuid
-              description: Internal catalog id of the record
-            type:
-              type: string
-              enum:
-                - RECORD_3D
-              description: Type of record
-            productId:
-              type: string
-              pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
-              description: External id of the product
-            productVersion:
-              type: integer
-              minimum: 1
-              description: Version of the product
-            productStatus:
-              $ref: "#/components/schemas/recordStatus"
-            creationDate:
-              type: string
-              format: date-time
-              description: Date the record was added to the catalog
-            updateDate:
-              type: string
-              format: date-time
-              description: Date the record was last updated
-            links:
-              type: array
-              items:
-                $ref: "#/components/schemas/link"
-              description: Links of the product
-          required:
-            - id
-            - type
-            - productId
-            - productVersion
-            - productStatus
-            - creationDate
-            - updateDate
-            - links
+    productId:
+      type: string
+      pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
+      description: External id of the product
   parameters: {}

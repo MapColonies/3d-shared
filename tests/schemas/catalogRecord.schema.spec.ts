@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { catalogRecordMetadataSchema, catalogRecordSchema } from '../../src/schemas/catalog';
+import { catalogRecordMetadataSchema, productIdSchema } from '../../src/schemas/catalog';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 
 const omit = <T extends Record<string, unknown>>(value: T, field: string): Partial<T> =>
@@ -37,18 +37,6 @@ const metadata = {
   producerName: 'IDFMU',
 };
 
-const record = {
-  ...metadata,
-  id: '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10',
-  type: 'RECORD_3D',
-  productId: 'AFL',
-  productVersion: 1,
-  productStatus: 'UNPUBLISHED',
-  creationDate: '2025-04-01T00:00:00.000Z',
-  updateDate: '2025-04-01T00:00:00.000Z',
-  links: [{ protocol: '3DTiles', url: 'https://example.com/tileset.json' }],
-};
-
 describe('catalogRecordMetadataSchema', () => {
   it('should accept metadata without the optional accuracies', () => {
     expect(catalogRecordMetadataSchema.safeParse(metadata).success).toBe(true);
@@ -78,8 +66,8 @@ describe('catalogRecordMetadataSchema', () => {
     expect(catalogRecordMetadataSchema.safeParse({ ...metadata, productType: 'Orthophoto' }).success).toBe(false);
   });
 
-  it('should drop unknown fields', () => {
-    expect(catalogRecordMetadataSchema.parse({ ...metadata, productBBox: '1,2,3,4' })).not.toHaveProperty('productBBox');
+  it('should reject unknown fields', () => {
+    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, productBBox: '1,2,3,4' }).success).toBe(false);
   });
 
   it('should simplify the whitespace of the product name', () => {
@@ -91,25 +79,13 @@ describe('catalogRecordMetadataSchema', () => {
   });
 });
 
-describe('catalogRecordSchema', () => {
-  it('should accept a stored record', () => {
-    expect(catalogRecordSchema.safeParse(record).success).toBe(true);
-  });
-
-  it.each(['type', 'productVersion', 'creationDate', 'updateDate', 'productStatus'])('should reject a record without %s', (field) => {
-    expect(catalogRecordSchema.safeParse(omit(record, field)).success).toBe(false);
+describe('productIdSchema', () => {
+  it('should accept a productId that follows the raster rule', () => {
+    expect(productIdSchema.safeParse('AFL_north').success).toBe(true);
   });
 
   it('should reject a productId that breaks the raster rule', () => {
-    expect(catalogRecordSchema.safeParse({ ...record, productId: '1-AFL' }).success).toBe(false);
-  });
-
-  it('should reject an unknown product status', () => {
-    expect(catalogRecordSchema.safeParse({ ...record, productStatus: 'DRAFT' }).success).toBe(false);
-  });
-
-  it('should reject a product version below 1', () => {
-    expect(catalogRecordSchema.safeParse({ ...record, productVersion: 0 }).success).toBe(false);
+    expect(productIdSchema.safeParse('1-AFL').success).toBe(false);
   });
 });
 

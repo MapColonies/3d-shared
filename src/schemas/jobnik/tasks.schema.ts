@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { STORAGE_PROVIDERS } from '../../constants/jobnik';
-import { catalogRecordMetadataSchema } from '../catalog/record.schema';
-import { productIdSchema } from '../core/product.schema';
+import { catalogRecordMetadataSchema, footprintSchema, productIdSchema, regionSchema } from '../catalog/record.schema';
 import { modelIdSchema, relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({
@@ -36,7 +35,6 @@ export const insertPartsTaskSchema = z.object({
 export const recordMetadataSchema = catalogRecordMetadataSchema
   .omit({ footprint: true, region: true })
   .extend({ productId: productIdSchema })
-  .strict()
   .refine((metadata) => metadata.minResolutionMeter <= metadata.maxResolutionMeter, {
     path: ['minResolutionMeter'],
     message: 'must not be greater than maxResolutionMeter',
@@ -50,8 +48,8 @@ export const insertRecordTaskSchema = z.object({
   modelId: modelIdSchema,
   tilesetFilename: z.string().trim().min(1),
   metadata: recordMetadataSchema,
-  footprint: catalogRecordMetadataSchema.shape.footprint,
-  region: catalogRecordMetadataSchema.shape.region,
+  footprint: footprintSchema,
+  region: regionSchema,
 });
 
 export const modelTaskSchema = z.object({
