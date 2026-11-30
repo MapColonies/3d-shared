@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES } from '../../constants/ingestion';
+import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
+import { VALIDATION_MESSAGES } from '../../constants/ingestion/messages';
 import { isEpsgCode } from '../../utils/epsg';
 import { simplifyProductName } from '../../utils/productName';
 

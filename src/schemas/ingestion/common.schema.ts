@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
+import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
+import { VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion/messages';
 
 const errorMap =
   (message: string): z.ZodErrorMap =>
