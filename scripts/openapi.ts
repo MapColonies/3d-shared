@@ -8,8 +8,8 @@ const CATALOG_RECORD_OPENAPI_PATH = join(__dirname, '..', 'openapi', 'catalogRec
 
 const buildCatalogRecordOpenApi = (): string => {
   const registry = new OpenAPIRegistry();
-  registry.register('catalogRecordMetadata', catalogRecordMetadataSchema);
   registry.register('productId', productIdSchema);
+  registry.register('catalogRecordMetadata', catalogRecordMetadataSchema);
 
   const document = new OpenApiGeneratorV3(registry.definitions).generateComponents();
 

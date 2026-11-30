@@ -1,13 +1,15 @@
 import { z } from 'zod';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
+import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES } from '../../constants/ingestion';
 import { isEpsgCode } from '../../utils/epsg';
 import { simplifyProductName } from '../../utils/productName';
 
-export const productIdSchema = z
+const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName;
+
+export const productIdSchema = z.string().trim().regex(new RegExp(INGESTION_VALIDATIONS.productId.pattern), VALIDATION_MESSAGES.productId);
+
+export const productNameSchema = z
   .string()
-  .trim()
-  .regex(new RegExp(INGESTION_VALIDATIONS.productId.pattern), { message: INGESTION_VALIDATIONS.productId.description });
+  .transform(simplifyProductName)
+  .pipe(z.string().min(1, VALIDATION_MESSAGES.mandatory).max(PRODUCT_NAME_MAX_LENGTH, `must be at most ${PRODUCT_NAME_MAX_LENGTH} characters`));
 
-export const productNameSchema = z.string().transform(simplifyProductName).pipe(z.string().min(1).max(INGESTION_VALIDATIONS.productName.maxLength));
-
-export const srsIdSchema = z.string().trim().refine(isEpsgCode, { message: 'must be a valid EPSG code' });
+export const srsIdSchema = z.string().trim().refine(isEpsgCode, VALIDATION_MESSAGES.srsId);

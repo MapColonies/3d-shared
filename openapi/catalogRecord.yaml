@@ -5,6 +5,10 @@ info:
 paths: {}
 components:
   schemas:
+    productId:
+      type: string
+      pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
+      description: External id of the product
     productName:
       type: string
       minLength: 1
@@ -258,8 +262,4 @@ components:
         - productionDate
         - producerName
       additionalProperties: false
-    productId:
-      type: string
-      pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
-      description: External id of the product
   parameters: {}

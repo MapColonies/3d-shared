@@ -1,16 +1,5 @@
 import { z } from 'zod';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
-
-const MESSAGES = {
-  mandatory: 'is mandatory',
-  text: 'must be text',
-  number: 'must be a number',
-  integer: 'must be a non-negative integer',
-  date: 'must be a valid date',
-  list: 'must contain at least one value',
-  productId: 'must start with a letter and contain only letters, numbers and underscores',
-  srsId: 'must be a valid EPSG code',
-} as const;
+import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
 
 const errorMap =
   (message: string): z.ZodErrorMap =>
