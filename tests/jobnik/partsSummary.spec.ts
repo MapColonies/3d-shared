@@ -6,7 +6,6 @@ const summary = {
   imagingTimeEndUTC: '2025-02-01T00:00:00.000Z',
   minResolutionMeter: 0.5,
   maxResolutionMeter: 2,
-  maxAbsoluteAccuracyCEP90: 3,
   maxAbsoluteAccuracyLEP90: 4,
   maxAbsoluteAccuracySEP90: null,
   maxRelativeAccuracyCEP90: null,
@@ -21,7 +20,7 @@ describe('partsSummarySchema', () => {
     expect(partsSummarySchema.safeParse(summary).success).toBe(true);
   });
 
-  it.each(['imagingTimeBeginUTC', 'minResolutionMeter', 'maxAbsoluteAccuracyCEP90', 'sensors', 'countries'])(
+  it.each(['imagingTimeBeginUTC', 'minResolutionMeter', 'maxAbsoluteAccuracyLEP90', 'sensors', 'countries'])(
     'should reject a summary without %s',
     (field) => {
       const { [field as keyof typeof summary]: _omitted, ...rest } = summary;
@@ -30,8 +29,11 @@ describe('partsSummarySchema', () => {
     }
   );
 
-  it('should reject fields that are not aggregated from the parts', () => {
-    expect(partsSummarySchema.safeParse({ ...summary, productName: 'afula' }).success).toBe(false);
+  it.each([
+    ['productName', 'afula'],
+    ['maxAbsoluteAccuracyCEP90', 3],
+  ])('should reject %s, which is not aggregated from the parts', (field, value) => {
+    expect(partsSummarySchema.safeParse({ ...summary, [field]: value }).success).toBe(false);
   });
 });
 

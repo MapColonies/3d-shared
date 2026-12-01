@@ -3,7 +3,6 @@ import { productIdSchema, productNameSchema } from '../core/product.schema';
 import {
   imagingTimeBeginUTCSchema,
   imagingTimeEndUTCSchema,
-  maxAbsoluteAccuracyCEP90Schema,
   maxAbsoluteAccuracyLEP90Schema,
   maxAbsoluteAccuracySEP90Schema,
   maxRelativeAccuracyCEP90Schema,
@@ -28,7 +27,6 @@ export const partsSummarySchema = z
     imagingTimeEndUTC: imagingTimeEndUTCSchema,
     minResolutionMeter: minResolutionMeterSchema,
     maxResolutionMeter: maxResolutionMeterSchema,
-    maxAbsoluteAccuracyCEP90: maxAbsoluteAccuracyCEP90Schema,
     maxAbsoluteAccuracyLEP90: maxAbsoluteAccuracyLEP90Schema,
     maxAbsoluteAccuracySEP90: maxAbsoluteAccuracySEP90Schema,
     maxRelativeAccuracyCEP90: maxRelativeAccuracyCEP90Schema,
