@@ -9,11 +9,11 @@ const fieldSchema = (schema: ZodTypeAny): ZodTypeAny =>
   exampleOf(schema) === undefined && 'unwrap' in schema ? (schema as unknown as { unwrap: () => ZodTypeAny }).unwrap() : schema;
 
 describe('catalog record openapi examples', () => {
-  it.each(fields)('%s should have an example', (_field, schema) => {
+  it.each(fields)('should have an example for %s', (_field, schema) => {
     expect(exampleOf(fieldSchema(schema))).toBeDefined();
   });
 
-  it.each(fields)('the %s example should pass its own schema', (_field, schema) => {
+  it.each(fields)('should accept the %s example in its own schema', (_field, schema) => {
     expect(fieldSchema(schema).safeParse(exampleOf(fieldSchema(schema))).success).toBe(true);
   });
 
