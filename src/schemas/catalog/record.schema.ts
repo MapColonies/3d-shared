@@ -4,7 +4,12 @@ import { RecordStatus, RecordType } from '@map-colonies/types';
 import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
 import { geometrySchema } from '../core/geo.schema';
-import { productIdSchema as productIdRule, productNameSchema as productNameRule, srsIdSchema as srsIdRule } from '../core/product.schema';
+import {
+  classificationSchema as classificationRule,
+  productIdSchema as productIdRule,
+  productNameSchema as productNameRule,
+  srsIdSchema as srsIdRule,
+} from '../core/product.schema';
 
 extendZodWithOpenApi(z);
 
@@ -18,6 +23,22 @@ const range = ({ min, max }: { min: number; max: number }): z.ZodNumber => z.num
 const dateTimeSchema = z.string().datetime({ offset: true });
 
 const textSchema = z.string().trim().min(1);
+
+interface RecordRanges {
+  imagingTimeBeginUTC: string;
+  imagingTimeEndUTC: string;
+  minResolutionMeter: number;
+  maxResolutionMeter: number;
+}
+
+export const refineRecordRanges = (record: RecordRanges, ctx: z.RefinementCtx): void => {
+  if (record.minResolutionMeter > record.maxResolutionMeter) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['minResolutionMeter'], message: 'must not be greater than maxResolutionMeter' });
+  }
+  if (new Date(record.imagingTimeBeginUTC) > new Date(record.imagingTimeEndUTC)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeBeginUTC'], message: 'must not be later than imagingTimeEndUTC' });
+  }
+};
 
 export const productIdSchema = productIdRule.describe('External id of the product').openapi('productId', { example: 'AFULA_3D' });
 
@@ -121,9 +142,7 @@ export const regionSchema = z
   .describe('Regions included in the product')
   .openapi('region', { example: ['Israel'] });
 
-export const classificationSchema = z
-  .string()
-  .regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern))
+export const classificationSchema = classificationRule
   .describe('Classification of the product')
   .openapi('classification', { example: 'Unclassified' });
 
@@ -142,7 +161,7 @@ export const keywordsSchema = z.string().nullish().describe('Keywords of the pro
 
 export const producerNameSchema = textSchema.describe('Name of the producer (product owner)').openapi('producerName', { example: 'IDFMU' });
 
-export const catalogRecordMetadataSchema = z
+export const catalogRecordMetadataFieldsSchema = z
   .object({
     productName: productNameSchema,
     productType: productTypeSchema,
@@ -170,8 +189,9 @@ export const catalogRecordMetadataSchema = z
     producerName: producerNameSchema,
     keywords: keywordsSchema,
   })
-  .strict()
-  .openapi('catalogRecordMetadata');
+  .strict();
+
+export const catalogRecordMetadataSchema = catalogRecordMetadataFieldsSchema.superRefine(refineRecordRanges).openapi('catalogRecordMetadata');
 
 export const recordIdSchema = z
   .string()
@@ -213,16 +233,17 @@ export const insertDateSchema = dateTimeSchema
   .describe('Date (UTC) the record was added to the catalog')
   .openapi('insertDate', { example: '2025-03-02T00:00:00.000Z' });
 
-export const catalogRecordResponseSchema = z
+export const catalogRecordResponseFieldsSchema = z
   .object({
     id: recordIdSchema,
     productId: productIdSchema,
     productVersion: productVersionSchema,
-    ...catalogRecordMetadataSchema.shape,
+    ...catalogRecordMetadataFieldsSchema.shape,
     productStatus: productStatusSchema,
     type: recordTypeSchema,
     links: linksSchema.optional(),
     insertDate: insertDateSchema,
   })
-  .strict()
-  .openapi('catalogRecordResponse');
+  .strict();
+
+export const catalogRecordResponseSchema = catalogRecordResponseFieldsSchema.superRefine(refineRecordRanges).openapi('catalogRecordResponse');

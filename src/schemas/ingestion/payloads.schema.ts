@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
 import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
+import { classificationSchema } from '../core/product.schema';
 import { jobDataSchema } from '../jobnik/jobs.schema';
 
 export const ingestion3DPayloadSchema = z.object({
@@ -11,7 +12,7 @@ export const ingestion3DPayloadSchema = z.object({
   productSubType: z.string().optional(),
   description: z.string().optional(),
   keywords: z.string().optional(),
-  classification: z.string().trim().regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern)),
+  classification: classificationSchema,
   region: z
     .array(z.string().trim().min(1))
     .min(INGESTION_VALIDATIONS.region.minItems)

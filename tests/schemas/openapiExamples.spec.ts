@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { ZodTypeAny } from 'zod';
-import { catalogRecordResponseSchema } from '../../src/schemas/catalog';
+import { catalogRecordResponseFieldsSchema, catalogRecordResponseSchema } from '../../src/schemas/catalog';
 
 const exampleOf = (schema: ZodTypeAny): unknown => (schema._def as { openapi?: { metadata?: { example?: unknown } } }).openapi?.metadata?.example;
 
-const fields = Object.entries(catalogRecordResponseSchema.shape) as [string, ZodTypeAny][];
+const fields = Object.entries(catalogRecordResponseFieldsSchema.shape) as [string, ZodTypeAny][];
 const fieldSchema = (schema: ZodTypeAny): ZodTypeAny =>
   exampleOf(schema) === undefined && 'unwrap' in schema ? (schema as unknown as { unwrap: () => ZodTypeAny }).unwrap() : schema;
 

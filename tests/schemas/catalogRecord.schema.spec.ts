@@ -66,6 +66,19 @@ describe('catalogRecordMetadataSchema', () => {
     expect(catalogRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 999, maxRelativeAccuracySEP90: 999 }).success).toBe(true);
   });
 
+  it.each([
+    ['imagingTimeBeginUTC', { imagingTimeBeginUTC: '2025-03-01T00:00:00.000Z' }],
+    ['minResolutionMeter', { minResolutionMeter: 3 }],
+  ])('should reject a record whose %s is out of order', (field, changes) => {
+    const result = catalogRecordMetadataSchema.safeParse({ ...metadata, ...changes });
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
+  });
+
+  it('should trim the classification', () => {
+    expect(catalogRecordMetadataSchema.parse({ ...metadata, classification: ' 5 ' }).classification).toBe('5');
+  });
+
   it('should accept keywords', () => {
     expect(catalogRecordMetadataSchema.safeParse({ ...metadata, keywords: 'afula, city' }).success).toBe(true);
   });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { STORAGE_PROVIDERS } from '../../constants/jobnik';
-import { catalogRecordMetadataSchema, footprintSchema, productIdSchema, regionSchema } from '../catalog/record.schema';
+import { catalogRecordMetadataFieldsSchema, footprintSchema, productIdSchema, refineRecordRanges, regionSchema } from '../catalog/record.schema';
 import { modelIdSchema, relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({
@@ -32,17 +32,10 @@ export const insertPartsTaskSchema = z.object({
   metadataShapefilePath: relativePathSchema,
 });
 
-export const recordMetadataSchema = catalogRecordMetadataSchema
+export const recordMetadataSchema = catalogRecordMetadataFieldsSchema
   .omit({ footprint: true, region: true })
   .extend({ productId: productIdSchema })
-  .refine((metadata) => metadata.minResolutionMeter <= metadata.maxResolutionMeter, {
-    path: ['minResolutionMeter'],
-    message: 'must not be greater than maxResolutionMeter',
-  })
-  .refine((metadata) => new Date(metadata.imagingTimeBeginUTC) <= new Date(metadata.imagingTimeEndUTC), {
-    path: ['imagingTimeBeginUTC'],
-    message: 'must not be later than imagingTimeEndUTC',
-  });
+  .superRefine(refineRecordRanges);
 
 export const insertRecordTaskSchema = z.object({
   modelId: modelIdSchema,
