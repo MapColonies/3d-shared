@@ -10,6 +10,8 @@ extendZodWithOpenApi(z);
 
 const PRODUCTION_SYSTEM_VERSION_MAX_LENGTH = 20;
 const DESCRIPTION_MAX_LENGTH = 500;
+const FOOTPRINT_EXAMPLE_BBOX = { west: 35.28, south: 32.6, east: 35.31, north: 32.62 };
+const { west, south, east, north } = FOOTPRINT_EXAMPLE_BBOX;
 
 const range = ({ min, max }: { min: number; max: number }): z.ZodNumber => z.number().min(min).max(max);
 
@@ -94,7 +96,20 @@ export const sensorsSchema = z
   .describe('Sensors used for the product')
   .openapi('sensors', { example: ['UAV', 'OTHER'] });
 
-export const footprintSchema = geometrySchema.describe('Geographic demarcation of the product').openapi('footprint');
+export const footprintSchema = geometrySchema.describe('Geographic demarcation of the product').openapi('footprint', {
+  example: {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [west, south],
+        [east, south],
+        [east, north],
+        [west, north],
+        [west, south],
+      ],
+    ],
+  },
+});
 
 export const srsIdSchema = srsIdRule.describe('EPSG code of the reference system').openapi('srsId', { example: '4326' });
 
@@ -187,7 +202,12 @@ export const linkSchema = z
   })
   .openapi('link', { example: { name: 'tileset', protocol: '3D_LAYER', url: 'https://nginx-s3/0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10/tileset.json' } });
 
-export const linksSchema = z.array(linkSchema).describe('Available links of the product').openapi('links');
+export const linksSchema = z
+  .array(linkSchema)
+  .describe('Available links of the product')
+  .openapi('links', {
+    example: [{ name: 'tileset', protocol: '3D_LAYER', url: 'https://nginx-s3/0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10/tileset.json' }],
+  });
 
 export const insertDateSchema = dateTimeSchema
   .describe('Date (UTC) the record was added to the catalog')

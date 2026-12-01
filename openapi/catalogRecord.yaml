@@ -178,6 +178,19 @@ components:
             - type
             - coordinates
       description: Geographic demarcation of the product
+      example:
+        type: Polygon
+        coordinates:
+          - - - 35.28
+              - 32.6
+            - - 35.31
+              - 32.6
+            - - 35.31
+              - 32.62
+            - - 35.28
+              - 32.62
+            - - 35.28
+              - 32.6
     srsId:
       type: string
       minLength: 1
@@ -269,6 +282,10 @@ components:
       items:
         $ref: "#/components/schemas/link"
       description: Available links of the product
+      example:
+        - name: tileset
+          protocol: 3D_LAYER
+          url: https://nginx-s3/0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10/tileset.json
     insertDate:
       type: string
       format: date-time
