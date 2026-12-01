@@ -66,7 +66,7 @@ components:
       type: number
       nullable: true
       minimum: 0
-      maximum: 250
+      maximum: 999
       description: Maximum absolute SEP90 spherical accuracy
     maxRelativeAccuracyCEP90:
       type: number
@@ -84,7 +84,7 @@ components:
       type: number
       nullable: true
       minimum: 0
-      maximum: 100
+      maximum: 999
       description: Maximum relative SEP90 spherical accuracy
     sensors:
       type: array
@@ -185,10 +185,6 @@ components:
       type: string
       minLength: 1
       description: Name of the producer (product owner)
-    keywords:
-      type: string
-      nullable: true
-      description: Keywords of the product
     catalogRecordMetadata:
       type: object
       properties:
@@ -240,8 +236,6 @@ components:
           $ref: "#/components/schemas/productionDate"
         producerName:
           $ref: "#/components/schemas/producerName"
-        keywords:
-          $ref: "#/components/schemas/keywords"
       required:
         - productName
         - productType

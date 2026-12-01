@@ -56,10 +56,18 @@ describe('catalogRecordMetadataSchema', () => {
   it.each([
     ['minResolutionMeter', 0.001],
     ['maxAbsoluteAccuracyCEP90', 1000],
-    ['maxAbsoluteAccuracySEP90', 251],
-    ['maxRelativeAccuracySEP90', 101],
+    ['maxAbsoluteAccuracySEP90', 1000],
+    ['maxRelativeAccuracySEP90', 1000],
   ])('should reject %s out of range', (field, value) => {
     expect(catalogRecordMetadataSchema.safeParse({ ...metadata, [field]: value }).success).toBe(false);
+  });
+
+  it('should accept SEP90 accuracies up to 999', () => {
+    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 999, maxRelativeAccuracySEP90: 999 }).success).toBe(true);
+  });
+
+  it('should reject keywords, which are not in the v2 record', () => {
+    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, keywords: 'a' }).success).toBe(false);
   });
 
   it('should reject a product type that is not 3D', () => {

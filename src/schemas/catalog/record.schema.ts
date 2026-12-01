@@ -53,7 +53,7 @@ export const maxAbsoluteAccuracyLEP90Schema = range(INGESTION_VALIDATIONS.accura
   .describe('Maximum absolute LEP90 vertical accuracy')
   .openapi('maxAbsoluteAccuracyLEP90');
 
-export const maxAbsoluteAccuracySEP90Schema = range(INGESTION_VALIDATIONS.absoluteAccuracySep90)
+export const maxAbsoluteAccuracySEP90Schema = range(INGESTION_VALIDATIONS.accuracy)
   .nullish()
   .describe('Maximum absolute SEP90 spherical accuracy')
   .openapi('maxAbsoluteAccuracySEP90');
@@ -68,7 +68,7 @@ export const maxRelativeAccuracyLEP90Schema = range(INGESTION_VALIDATIONS.accura
   .describe('Maximum relative LEP90 vertical accuracy')
   .openapi('maxRelativeAccuracyLEP90');
 
-export const maxRelativeAccuracySEP90Schema = range(INGESTION_VALIDATIONS.relativeAccuracySep90)
+export const maxRelativeAccuracySEP90Schema = range(INGESTION_VALIDATIONS.accuracy)
   .nullish()
   .describe('Maximum relative SEP90 spherical accuracy')
   .openapi('maxRelativeAccuracySEP90');
@@ -108,8 +108,6 @@ export const productionDateSchema = dateTimeSchema.describe('Production date of 
 
 export const producerNameSchema = textSchema.describe('Name of the producer (product owner)').openapi('producerName');
 
-export const keywordsSchema = z.string().nullish().describe('Keywords of the product').openapi('keywords');
-
 export const catalogRecordMetadataSchema = z
   .object({
     productName: productNameSchema,
@@ -136,7 +134,6 @@ export const catalogRecordMetadataSchema = z
     productionSystemVersion: productionSystemVersionSchema,
     productionDate: productionDateSchema,
     producerName: producerNameSchema,
-    keywords: keywordsSchema,
   })
   .strict()
   .openapi('catalogRecordMetadata');
