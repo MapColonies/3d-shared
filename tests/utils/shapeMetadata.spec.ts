@@ -3,11 +3,11 @@ import { extractShapeMetadataRow, extractShapeMetadataRows } from '../../src/uti
 import { SHAPE_METADATA_FIELDS } from '../../src/constants/ingestion/shapeMetadata';
 
 const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
-  prodID: 'AFL',
-  prodName: 'afula',
+  prodID: 'PRD',
+  prodName: 'sample',
   srsId: '4326',
   srsName: 'WGS84GEO',
-  producer: 'IDFMU',
+  producer: 'ACME',
   prodSys: 'sys',
   prodVer: '1',
   prodDate: { year: 2025, month: 7, day: 10 },
@@ -72,7 +72,7 @@ describe('extractShapeMetadataRow', () => {
           id: 7,
           desc: ' a part ',
           countries: 'France, USA',
-          cities: 'Afula',
+          cities: 'Sample',
           inliersAmt: 12,
           accAlg: 'alg',
           mean: 0.1,
@@ -83,11 +83,11 @@ describe('extractShapeMetadataRow', () => {
       expect(result).toEqual({
         success: true,
         data: {
-          productId: 'AFL',
-          productName: 'afula',
+          productId: 'PRD',
+          productName: 'sample',
           srsId: '4326',
           srsName: 'WGS84GEO',
-          producerName: 'IDFMU',
+          producerName: 'ACME',
           productionSystem: 'sys',
           productionSystemVersion: '1',
           productionDate: '2025-07-10T00:00:00.000Z',
@@ -105,7 +105,7 @@ describe('extractShapeMetadataRow', () => {
           partId: 7,
           description: 'a part',
           countries: ['France', 'USA'],
-          cities: ['Afula'],
+          cities: ['Sample'],
           inliersAmt: 12,
           accAlg: 'alg',
           mean: 0.1,
@@ -168,9 +168,9 @@ describe('extractShapeMetadataRow', () => {
 
   describe('text', () => {
     it('should trim text', () => {
-      expect(extractShapeMetadataRow(row({ prodID: ' AFL ', desc: ' a part ' }))).toMatchObject({
+      expect(extractShapeMetadataRow(row({ prodID: ' PRD ', desc: ' a part ' }))).toMatchObject({
         success: true,
-        data: { productId: 'AFL', description: 'a part' },
+        data: { productId: 'PRD', description: 'a part' },
       });
     });
 
@@ -181,13 +181,13 @@ describe('extractShapeMetadataRow', () => {
     });
 
     it('should collapse repeated whitespace in the product name', () => {
-      expect(extractShapeMetadataRow(row({ prodName: ' afula \t  north ' }))).toMatchObject({
+      expect(extractShapeMetadataRow(row({ prodName: ' sample \t  north ' }))).toMatchObject({
         success: true,
-        data: { productName: 'afula north' },
+        data: { productName: 'sample north' },
       });
     });
 
-    it.each(['AFL north', '1AFL', 'AFL-north', `A${'a'.repeat(37)}`])('should reject the product id %o', (prodID) => {
+    it.each(['PRD north', '1PRD', 'PRD-north', `A${'a'.repeat(37)}`])('should reject the product id %o', (prodID) => {
       expect(errorsOf(row({ prodID }))).toEqual(['ShapeMetadata: prodID must start with a letter and contain only letters, numbers and underscores']);
     });
 

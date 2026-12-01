@@ -1,22 +1,24 @@
 import { z } from 'zod';
-import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
-import { classificationSchema } from '../core/product.schema';
+import {
+  classificationSchema,
+  descriptionSchema,
+  keywordsSchema,
+  productSubTypeSchema,
+  productTypeSchema,
+  regionSchema,
+} from '../catalog/fields.schema';
 import { jobDataSchema } from '../jobnik/jobs.schema';
 
 export const ingestion3DPayloadSchema = z.object({
   modelPath: z.string().trim().min(1),
   productShapefilePath: z.string().trim().min(1),
   metadataShapefilePath: z.string().trim().min(1),
-  productType: z.enum(LAYER_3D_PRODUCT_TYPE_LIST as [string, ...string[]]),
-  productSubType: z.string().optional(),
-  description: z.string().optional(),
-  keywords: z.string().optional(),
+  productType: productTypeSchema,
+  productSubType: productSubTypeSchema,
+  description: descriptionSchema,
+  keywords: keywordsSchema,
   classification: classificationSchema,
-  region: z
-    .array(z.string().trim().min(1))
-    .min(INGESTION_VALIDATIONS.region.minItems)
-    .transform((regions) => [...new Set(regions)]),
+  region: regionSchema.transform((regions) => [...new Set(regions)]),
 });
 
 // TODO: waiting for product
