@@ -2,14 +2,13 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { OpenAPIRegistry, OpenApiGeneratorV3 } from '@asteasolutions/zod-to-openapi';
 import { stringify } from 'yaml';
-import { catalogRecordMetadataSchema, productIdSchema } from '../src/schemas/catalog';
+import { catalogRecordResponseSchema } from '../src/schemas/catalog';
 
 const CATALOG_RECORD_OPENAPI_PATH = join(__dirname, '..', 'openapi', 'catalogRecord.yaml');
 
 const buildCatalogRecordOpenApi = (): string => {
   const registry = new OpenAPIRegistry();
-  registry.register('productId', productIdSchema);
-  registry.register('catalogRecordMetadata', catalogRecordMetadataSchema);
+  registry.register('catalogRecordResponse', catalogRecordResponseSchema);
 
   const document = new OpenApiGeneratorV3(registry.definitions).generateComponents();
 

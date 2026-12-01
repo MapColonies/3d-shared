@@ -13,4 +13,4 @@ export const productNameSchema = z
   .transform(simplifyProductName)
   .pipe(z.string().min(1, VALIDATION_MESSAGES.mandatory).max(PRODUCT_NAME_MAX_LENGTH, `must be at most ${PRODUCT_NAME_MAX_LENGTH} characters`));
 
-export const srsIdSchema = z.string().trim().refine(isEpsgCode, VALIDATION_MESSAGES.srsId);
+export const srsIdSchema = z.string().trim().min(1, VALIDATION_MESSAGES.mandatory).refine(isEpsgCode, VALIDATION_MESSAGES.srsId);
