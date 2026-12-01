@@ -13,7 +13,7 @@ import {
   recordIdSchema,
   regionSchema,
   sensorsSchema,
-} from '../catalog/record.schema';
+} from '../catalog/fields.schema';
 
 export const jobDataSchema = z.object({
   recordId: recordIdSchema,

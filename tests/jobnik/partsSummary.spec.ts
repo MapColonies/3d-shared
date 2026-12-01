@@ -12,7 +12,7 @@ const summary = {
   maxRelativeAccuracyLEP90: null,
   maxRelativeAccuracySEP90: null,
   sensors: ['UAV', 'OTHER'],
-  countries: ['Israel'],
+  countries: ['France'],
 };
 
 describe('partsSummarySchema', () => {
@@ -30,7 +30,7 @@ describe('partsSummarySchema', () => {
   );
 
   it.each([
-    ['productName', 'afula'],
+    ['productName', 'sample'],
     ['maxAbsoluteAccuracyCEP90', 3],
   ])('should reject %s, which is not aggregated from the parts', (field, value) => {
     expect(partsSummarySchema.safeParse({ ...summary, [field]: value }).success).toBe(false);

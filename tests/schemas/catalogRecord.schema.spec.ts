@@ -7,7 +7,7 @@ const omit = <T extends Record<string, unknown>>(value: T, field: string): Parti
   Object.fromEntries(Object.entries(value).filter(([key]) => key !== field)) as Partial<T>;
 
 const metadata = {
-  productName: 'afula',
+  productName: 'sample',
   productType: '3DPhotoRealistic',
   imagingTimeBeginUTC: '2025-01-01T00:00:00.000Z',
   imagingTimeEndUTC: '2025-02-01T00:00:00.000Z',
@@ -20,21 +20,21 @@ const metadata = {
     type: 'Polygon',
     coordinates: [
       [
-        [34, 32],
-        [35, 32],
-        [35, 33],
-        [34, 32],
+        [10, 20],
+        [11, 20],
+        [11, 21],
+        [10, 20],
       ],
     ],
   },
   srsId: '4326',
   srsName: 'WGS84GEO',
-  region: ['Israel'],
+  region: ['France'],
   classification: '5',
   productionSystem: 'sys',
   productionSystemVersion: '1.0',
   productionDate: '2025-03-01T00:00:00.000Z',
-  producerName: 'IDFMU',
+  producerName: 'ACME',
 };
 
 describe('catalogRecordMetadataSchema', () => {
@@ -80,7 +80,7 @@ describe('catalogRecordMetadataSchema', () => {
   });
 
   it('should accept keywords', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, keywords: 'afula, city' }).success).toBe(true);
+    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, keywords: 'sample, city' }).success).toBe(true);
   });
 
   it('should reject a product type that is not 3D', () => {
@@ -92,7 +92,7 @@ describe('catalogRecordMetadataSchema', () => {
   });
 
   it('should simplify the whitespace of the product name', () => {
-    expect(catalogRecordMetadataSchema.parse({ ...metadata, productName: '  afula   north ' }).productName).toBe('afula north');
+    expect(catalogRecordMetadataSchema.parse({ ...metadata, productName: '  sample   north ' }).productName).toBe('sample north');
   });
 
   it('should reject an srsId that is not an EPSG code', () => {
@@ -102,18 +102,18 @@ describe('catalogRecordMetadataSchema', () => {
 
 describe('productIdSchema', () => {
   it('should accept a productId that follows the raster rule', () => {
-    expect(productIdSchema.safeParse('AFL_north').success).toBe(true);
+    expect(productIdSchema.safeParse('PRD_north').success).toBe(true);
   });
 
   it('should reject a productId that breaks the raster rule', () => {
-    expect(productIdSchema.safeParse('1-AFL').success).toBe(false);
+    expect(productIdSchema.safeParse('1-PRD').success).toBe(false);
   });
 });
 
 describe('catalogRecordResponseSchema', () => {
   const record = {
     id: '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10',
-    productId: 'AFULA_3D',
+    productId: 'SAMPLE_3D',
     productVersion: 1,
     ...metadata,
     productStatus: 'UNPUBLISHED',

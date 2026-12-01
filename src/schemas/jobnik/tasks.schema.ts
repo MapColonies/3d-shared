@@ -1,14 +1,7 @@
 import { z } from 'zod';
 import { STORAGE_PROVIDERS } from '../../constants/jobnik';
-import {
-  catalogRecordMetadataFieldsSchema,
-  footprintSchema,
-  productIdSchema,
-  productVersionSchema,
-  recordIdSchema,
-  refineRecordRanges,
-  regionSchema,
-} from '../catalog/record.schema';
+import { footprintSchema, productIdSchema, productVersionSchema, recordIdSchema, refineRecordRanges, regionSchema } from '../catalog/fields.schema';
+import { catalogRecordMetadataSchema } from '../catalog/record.schema';
 import { relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({
@@ -46,7 +39,8 @@ export const insertPartsTaskSchema = partsKeySchema.extend({
 
 export const deletePartsTaskSchema = partsKeySchema;
 
-export const recordMetadataSchema = catalogRecordMetadataFieldsSchema
+export const recordMetadataSchema = catalogRecordMetadataSchema
+  .innerType()
   .omit({ footprint: true, region: true })
   .extend({ productId: productIdSchema })
   .superRefine(refineRecordRanges);
