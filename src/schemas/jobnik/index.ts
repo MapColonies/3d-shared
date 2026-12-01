@@ -1,4 +1,4 @@
-export { jobDataSchema } from './jobs.schema';
+export { jobDataSchema, partsSummarySchema, ingestionJobUserMetadataSchema } from './jobs.schema';
 export {
   validateShapefilesTaskSchema,
   extract3tzTaskSchema,

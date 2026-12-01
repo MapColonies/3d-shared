@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { JOB_TYPES, STAGE_TYPES } from '../../constants/jobnik';
-import type { jobDataSchema } from '../../schemas/jobnik/jobs.schema';
+import type { ingestionJobUserMetadataSchema, jobDataSchema, partsSummarySchema } from '../../schemas/jobnik/jobs.schema';
 import type {
   deleteFilesTaskSchema,
   extract3tzTaskSchema,
@@ -15,8 +15,8 @@ import type {
 
 type Metadata = Record<string, unknown>;
 
-interface JobDefinition<Data> {
-  userMetadata: Metadata;
+interface JobDefinition<Data, UserMetadata extends Metadata = Metadata> {
+  userMetadata: UserMetadata;
   data: Data;
 }
 
@@ -27,6 +27,8 @@ interface StageDefinition<TaskData> {
 }
 
 export type JobData3D = z.input<typeof jobDataSchema>;
+export type PartsSummary = z.infer<typeof partsSummarySchema>;
+export type IngestionJobUserMetadata = z.infer<typeof ingestionJobUserMetadataSchema>;
 export type ValidateShapefilesTask = z.input<typeof validateShapefilesTaskSchema>;
 export type Extract3tzTask = z.input<typeof extract3tzTaskSchema>;
 export type PlanUploadTask = z.input<typeof planUploadTaskSchema>;
@@ -38,7 +40,7 @@ export type InsertRecordTask = z.input<typeof insertRecordTaskSchema>;
 export type ModelTask = z.input<typeof modelTaskSchema>;
 
 export interface Jobs3D {
-  [JOB_TYPES.ingestion]: JobDefinition<JobData3D>;
+  [JOB_TYPES.ingestion]: JobDefinition<JobData3D, IngestionJobUserMetadata>;
   [JOB_TYPES.delete]: JobDefinition<JobData3D>;
 }
 
