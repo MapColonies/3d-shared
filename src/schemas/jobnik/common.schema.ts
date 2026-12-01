@@ -11,5 +11,3 @@ export const relativePathSchema = z
     message: 'must be relative to the share base path',
   })
   .refine((path) => !path.split(/[\\/]/).includes(PARENT_SEGMENT), { message: `must not contain "${PARENT_SEGMENT}" segments` });
-
-export const modelIdSchema = z.string().uuid();

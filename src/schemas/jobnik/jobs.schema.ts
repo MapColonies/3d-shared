@@ -10,13 +10,13 @@ import {
   maxRelativeAccuracySEP90Schema,
   maxResolutionMeterSchema,
   minResolutionMeterSchema,
+  recordIdSchema,
   regionSchema,
   sensorsSchema,
 } from '../catalog/record.schema';
-import { modelIdSchema } from './common.schema';
 
 export const jobDataSchema = z.object({
-  modelId: modelIdSchema,
+  recordId: recordIdSchema,
   productId: productIdSchema,
   productName: productNameSchema,
 });

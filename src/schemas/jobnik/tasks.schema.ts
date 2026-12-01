@@ -1,10 +1,18 @@
 import { z } from 'zod';
 import { STORAGE_PROVIDERS } from '../../constants/jobnik';
-import { catalogRecordMetadataFieldsSchema, footprintSchema, productIdSchema, refineRecordRanges, regionSchema } from '../catalog/record.schema';
-import { modelIdSchema, relativePathSchema } from './common.schema';
+import {
+  catalogRecordMetadataFieldsSchema,
+  footprintSchema,
+  productIdSchema,
+  productVersionSchema,
+  recordIdSchema,
+  refineRecordRanges,
+  regionSchema,
+} from '../catalog/record.schema';
+import { relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({
-  modelId: modelIdSchema,
+  recordId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
@@ -15,7 +23,7 @@ export const extract3tzTaskSchema = z.object({
 
 export const planUploadTaskSchema = z.object({
   sourceDir: relativePathSchema,
-  s3KeyPrefix: modelIdSchema,
+  s3KeyPrefix: recordIdSchema,
 });
 
 export const uploadFilesTaskSchema = planUploadTaskSchema.extend({
@@ -27,10 +35,16 @@ export const deleteFilesTaskSchema = z.object({
   paths: z.array(relativePathSchema).min(1),
 });
 
-export const insertPartsTaskSchema = z.object({
-  modelId: modelIdSchema,
+export const partsKeySchema = z.object({
+  productId: productIdSchema,
+  productVersion: productVersionSchema,
+});
+
+export const insertPartsTaskSchema = partsKeySchema.extend({
   metadataShapefilePath: relativePathSchema,
 });
+
+export const deletePartsTaskSchema = partsKeySchema;
 
 export const recordMetadataSchema = catalogRecordMetadataFieldsSchema
   .omit({ footprint: true, region: true })
@@ -38,13 +52,13 @@ export const recordMetadataSchema = catalogRecordMetadataFieldsSchema
   .superRefine(refineRecordRanges);
 
 export const insertRecordTaskSchema = z.object({
-  modelId: modelIdSchema,
+  recordId: recordIdSchema,
   tilesetFilename: z.string().trim().min(1),
   metadata: recordMetadataSchema,
   footprint: footprintSchema,
   region: regionSchema,
 });
 
-export const modelTaskSchema = z.object({
-  modelId: modelIdSchema,
+export const recordTaskSchema = z.object({
+  recordId: recordIdSchema,
 });

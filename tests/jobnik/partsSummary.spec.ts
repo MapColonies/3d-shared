@@ -23,9 +23,9 @@ describe('partsSummarySchema', () => {
   it.each(['imagingTimeBeginUTC', 'minResolutionMeter', 'maxAbsoluteAccuracyLEP90', 'sensors', 'countries'])(
     'should reject a summary without %s',
     (field) => {
-      const { [field as keyof typeof summary]: _omitted, ...rest } = summary;
+      const withoutField = Object.fromEntries(Object.entries(summary).filter(([key]) => key !== field));
 
-      expect(partsSummarySchema.safeParse(rest).success).toBe(false);
+      expect(partsSummarySchema.safeParse(withoutField).success).toBe(false);
     }
   );
 

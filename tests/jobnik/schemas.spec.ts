@@ -5,14 +5,15 @@ import {
   insertPartsTaskSchema,
   insertRecordTaskSchema,
   jobDataSchema,
-  modelTaskSchema,
+  recordTaskSchema,
+  deletePartsTaskSchema,
   planUploadTaskSchema,
   uploadFilesTaskSchema,
   validateShapefilesTaskSchema,
 } from '../../src/schemas/jobnik';
 import { relativePathSchema } from '../../src/schemas/jobnik/common.schema';
 
-const modelId = '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10';
+const recordId = '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10';
 
 const footprint = {
   type: 'Polygon',
@@ -73,34 +74,42 @@ describe('relativePathSchema', () => {
 
 describe('task schemas', () => {
   it.each([
-    ['validate-shapefiles', validateShapefilesTaskSchema, { modelId, metadataShapefilePath: 'afula/shape/ShapeMetadata.shp' }],
-    ['extract-3tz', extract3tzTaskSchema, { archivePath: 'afula/data/model.3tz', tempDir: `temp/${modelId}` }],
-    ['plan-upload', planUploadTaskSchema, { sourceDir: 'afula/data', s3KeyPrefix: modelId }],
-    ['upload-files', uploadFilesTaskSchema, { sourceDir: 'afula/data', s3KeyPrefix: modelId, keys: ['tileset.json', 'tiles/0.b3dm'] }],
-    ['delete-temp-files', deleteFilesTaskSchema, { storageProvider: 'FS', paths: [`temp/${modelId}`] }],
-    ['delete-model-files', deleteFilesTaskSchema, { storageProvider: 'S3', paths: [`${modelId}/`] }],
-    ['insert-parts', insertPartsTaskSchema, { modelId, metadataShapefilePath: 'afula/shape/ShapeMetadata.shp' }],
-    ['insert-record', insertRecordTaskSchema, { modelId, tilesetFilename: 'tileset.json', metadata, footprint, region: ['France'] }],
-    ['delete-parts / delete-record', modelTaskSchema, { modelId }],
+    ['validate-shapefiles', validateShapefilesTaskSchema, { recordId, metadataShapefilePath: 'afula/shape/ShapeMetadata.shp' }],
+    ['extract-3tz', extract3tzTaskSchema, { archivePath: 'afula/data/model.3tz', tempDir: `temp/${recordId}` }],
+    ['plan-upload', planUploadTaskSchema, { sourceDir: 'afula/data', s3KeyPrefix: recordId }],
+    ['upload-files', uploadFilesTaskSchema, { sourceDir: 'afula/data', s3KeyPrefix: recordId, keys: ['tileset.json', 'tiles/0.b3dm'] }],
+    ['delete-temp-files', deleteFilesTaskSchema, { storageProvider: 'FS', paths: [`temp/${recordId}`] }],
+    ['delete-model-files', deleteFilesTaskSchema, { storageProvider: 'S3', paths: [`${recordId}/`] }],
+    ['insert-parts', insertPartsTaskSchema, { productId: 'AFL', productVersion: 1, metadataShapefilePath: 'afula/shape/ShapeMetadata.shp' }],
+    ['insert-record', insertRecordTaskSchema, { recordId, tilesetFilename: 'tileset.json', metadata, footprint, region: ['France'] }],
+    ['delete-parts', deletePartsTaskSchema, { productId: 'AFL', productVersion: 1 }],
+    ['delete-record', recordTaskSchema, { recordId }],
   ])('should accept the %s task data', (_stage, schema, data) => {
     expect(schema.safeParse(data).success).toBe(true);
   });
 
   it('should reject an upload-files task without keys', () => {
-    expect(uploadFilesTaskSchema.safeParse({ sourceDir: 'afula/data', s3KeyPrefix: modelId, keys: [] }).success).toBe(false);
+    expect(uploadFilesTaskSchema.safeParse({ sourceDir: 'afula/data', s3KeyPrefix: recordId, keys: [] }).success).toBe(false);
   });
 
   it('should reject an unknown storage provider', () => {
     expect(deleteFilesTaskSchema.safeParse({ storageProvider: 'GPKG', paths: ['a'] }).success).toBe(false);
   });
 
-  it('should reject a non uuid modelId', () => {
-    expect(modelTaskSchema.safeParse({ modelId: 'afula' }).success).toBe(false);
+  it('should reject a non uuid recordId', () => {
+    expect(recordTaskSchema.safeParse({ recordId: 'afula' }).success).toBe(false);
+  });
+
+  it.each([
+    { productId: '1-AFL', productVersion: 1 },
+    { productId: 'AFL', productVersion: 0 },
+  ])('should reject the parts key %o', (key) => {
+    expect(deletePartsTaskSchema.safeParse(key).success).toBe(false);
   });
 
   it('should reject record dates that are not ISO date-times', () => {
     const task = {
-      modelId,
+      recordId,
       tilesetFilename: 'tileset.json',
       metadata: { ...metadata, imagingTimeBeginUTC: '06/07/2025' },
       footprint,
@@ -112,13 +121,13 @@ describe('task schemas', () => {
 
   it('should compare the imaging dates in time and not as text', () => {
     const changes = { imagingTimeBeginUTC: '2025-07-08T02:00:00+03:00', imagingTimeEndUTC: '2025-07-08T00:00:00.000Z' };
-    const task = { modelId, tilesetFilename: 'tileset.json', metadata: { ...metadata, ...changes }, footprint, region: ['France'] };
+    const task = { recordId, tilesetFilename: 'tileset.json', metadata: { ...metadata, ...changes }, footprint, region: ['France'] };
 
     expect(insertRecordTaskSchema.safeParse(task).success).toBe(true);
   });
 
   const insertRecord = (changes: Record<string, unknown>): unknown => ({
-    modelId,
+    recordId,
     tilesetFilename: 'tileset.json',
     metadata: { ...metadata, ...changes },
     footprint,
@@ -152,19 +161,19 @@ describe('task schemas', () => {
   });
 
   it('should reject an insert-record task whose metadata has an unknown product type', () => {
-    const data = { modelId, tilesetFilename: 'tileset.json', metadata: { ...metadata, productType: 'ORTHOPHOTO' }, footprint, region: ['France'] };
+    const data = { recordId, tilesetFilename: 'tileset.json', metadata: { ...metadata, productType: 'ORTHOPHOTO' }, footprint, region: ['France'] };
 
     expect(insertRecordTaskSchema.safeParse(data).success).toBe(false);
   });
 });
 
 describe('jobDataSchema', () => {
-  it('should accept the modelId, productId and productName', () => {
-    expect(jobDataSchema.safeParse({ modelId, productId: 'AFL', productName: 'afula' }).success).toBe(true);
+  it('should accept the recordId, productId and productName', () => {
+    expect(jobDataSchema.safeParse({ recordId, productId: 'AFL', productName: 'afula' }).success).toBe(true);
   });
 
   it('should trim the product id and collapse repeated whitespace in the product name, like the ingestion', () => {
-    expect(jobDataSchema.parse({ modelId, productId: ' AFL_north ', productName: '    aaa    ffgf dsv  dsv      r    ' })).toMatchObject({
+    expect(jobDataSchema.parse({ recordId, productId: ' AFL_north ', productName: '    aaa    ffgf dsv  dsv      r    ' })).toMatchObject({
       productId: 'AFL_north',
       productName: 'aaa ffgf dsv dsv r',
     });
@@ -178,6 +187,6 @@ describe('jobDataSchema', () => {
     { productId: `A${'a'.repeat(37)}`, productName: 'afula' },
     { productId: 'AFL', productName: 'a'.repeat(121) },
   ])('should reject %o', (changes) => {
-    expect(jobDataSchema.safeParse({ modelId, ...changes }).success).toBe(false);
+    expect(jobDataSchema.safeParse({ recordId, ...changes }).success).toBe(false);
   });
 });

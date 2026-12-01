@@ -6,7 +6,8 @@ import type {
   extract3tzTaskSchema,
   insertPartsTaskSchema,
   insertRecordTaskSchema,
-  modelTaskSchema,
+  recordTaskSchema,
+  deletePartsTaskSchema,
   planUploadTaskSchema,
   recordMetadataSchema,
   uploadFilesTaskSchema,
@@ -37,7 +38,8 @@ export type DeleteFilesTask = z.input<typeof deleteFilesTaskSchema>;
 export type InsertPartsTask = z.input<typeof insertPartsTaskSchema>;
 export type RecordMetadata = z.input<typeof recordMetadataSchema>;
 export type InsertRecordTask = z.input<typeof insertRecordTaskSchema>;
-export type ModelTask = z.input<typeof modelTaskSchema>;
+export type RecordTask = z.input<typeof recordTaskSchema>;
+export type DeletePartsTask = z.input<typeof deletePartsTaskSchema>;
 
 export interface Jobs3D {
   [JOB_TYPES.ingestion]: JobDefinition<JobData3D, IngestionJobUserMetadata>;
@@ -51,7 +53,7 @@ export interface Stages3D {
   [STAGE_TYPES.uploadFiles]: StageDefinition<UploadFilesTask>;
   [STAGE_TYPES.deleteExtracted3tz]: StageDefinition<DeleteFilesTask>;
   [STAGE_TYPES.insertParts]: StageDefinition<InsertPartsTask>;
-  [STAGE_TYPES.finalize]: StageDefinition<InsertRecordTask | ModelTask>;
+  [STAGE_TYPES.finalize]: StageDefinition<InsertRecordTask | RecordTask>;
   [STAGE_TYPES.deleteFiles]: StageDefinition<DeleteFilesTask>;
-  [STAGE_TYPES.deleteParts]: StageDefinition<ModelTask>;
+  [STAGE_TYPES.deleteParts]: StageDefinition<DeletePartsTask>;
 }
