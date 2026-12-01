@@ -45,6 +45,8 @@ const metadata = {
   maxAbsoluteAccuracyCEP90: 2.5,
   maxAbsoluteAccuracyLEP90: 3,
   sensors: ['UAV'],
+  footprint,
+  region: ['France'],
 };
 
 describe('relativePathSchema', () => {
@@ -81,7 +83,7 @@ describe('task schemas', () => {
     ['delete-temp-files', deleteFilesTaskSchema, { storageProvider: 'FS', paths: [`temp/${recordId}`] }],
     ['delete-model-files', deleteFilesTaskSchema, { storageProvider: 'S3', paths: [`${recordId}/`] }],
     ['insert-parts', insertPartsTaskSchema, { productId: 'PRD', productVersion: 1, metadataShapefilePath: 'sample/shape/ShapeMetadata.shp' }],
-    ['insert-record', insertRecordTaskSchema, { recordId, tilesetFilename: 'tileset.json', metadata, footprint, region: ['France'] }],
+    ['insert-record', insertRecordTaskSchema, { recordId, tilesetFilename: 'tileset.json', metadata }],
     ['delete-parts', deletePartsTaskSchema, { productId: 'PRD', productVersion: 1 }],
     ['delete-record', recordTaskSchema, { recordId }],
   ])('should accept the %s task data', (_stage, schema, data) => {
@@ -112,8 +114,6 @@ describe('task schemas', () => {
       recordId,
       tilesetFilename: 'tileset.json',
       metadata: { ...metadata, imagingTimeBeginUTC: '06/07/2025' },
-      footprint,
-      region: ['France'],
     };
 
     expect(insertRecordTaskSchema.safeParse(task).success).toBe(false);
@@ -121,7 +121,7 @@ describe('task schemas', () => {
 
   it('should compare the imaging dates in time and not as text', () => {
     const changes = { imagingTimeBeginUTC: '2025-07-08T02:00:00+03:00', imagingTimeEndUTC: '2025-07-08T00:00:00.000Z' };
-    const task = { recordId, tilesetFilename: 'tileset.json', metadata: { ...metadata, ...changes }, footprint, region: ['France'] };
+    const task = { recordId, tilesetFilename: 'tileset.json', metadata: { ...metadata, ...changes } };
 
     expect(insertRecordTaskSchema.safeParse(task).success).toBe(true);
   });
@@ -130,8 +130,6 @@ describe('task schemas', () => {
     recordId,
     tilesetFilename: 'tileset.json',
     metadata: { ...metadata, ...changes },
-    footprint,
-    region: ['France'],
   });
 
   it('should trim the record product id and collapse repeated whitespace in the product name', () => {
@@ -161,7 +159,7 @@ describe('task schemas', () => {
   });
 
   it('should reject an insert-record task whose metadata has an unknown product type', () => {
-    const data = { recordId, tilesetFilename: 'tileset.json', metadata: { ...metadata, productType: 'ORTHOPHOTO' }, footprint, region: ['France'] };
+    const data = { recordId, tilesetFilename: 'tileset.json', metadata: { ...metadata, productType: 'ORTHOPHOTO' } };
 
     expect(insertRecordTaskSchema.safeParse(data).success).toBe(false);
   });
