@@ -7,5 +7,6 @@ export {
   deleteFilesTaskSchema,
   insertPartsTaskSchema,
   insertRecordTaskSchema,
+  jobRecordMetadataSchema,
   modelTaskSchema,
 } from './tasks.schema';

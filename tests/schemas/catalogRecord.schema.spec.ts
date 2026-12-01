@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { catalogRecordMetadataSchema, catalogRecordResponseSchema, productIdSchema } from '../../src/schemas/catalog';
+import { catalogRecordResponseSchema, productIdSchema } from '../../src/schemas/catalog';
+import { jobRecordMetadataSchema } from '../../src/schemas/jobnik';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 
 const omit = <T extends Record<string, unknown>>(value: T, field: string): Partial<T> =>
   Object.fromEntries(Object.entries(value).filter(([key]) => key !== field)) as Partial<T>;
 
 const metadata = {
+  productId: 'SAMPLE_3D',
   productName: 'sample',
   productType: '3DPhotoRealistic',
   imagingTimeBeginUTC: '2025-01-01T00:00:00.000Z',
@@ -37,20 +39,20 @@ const metadata = {
   producerName: 'ACME',
 };
 
-describe('catalogRecordMetadataSchema', () => {
+describe('jobRecordMetadataSchema', () => {
   it('should accept metadata without the optional accuracies', () => {
-    expect(catalogRecordMetadataSchema.safeParse(metadata).success).toBe(true);
+    expect(jobRecordMetadataSchema.safeParse(metadata).success).toBe(true);
   });
 
   it.each(['minResolutionMeter', 'maxResolutionMeter', 'maxAbsoluteAccuracyCEP90', 'maxAbsoluteAccuracyLEP90', 'footprint', 'region'])(
     'should reject metadata without %s',
     (field) => {
-      expect(catalogRecordMetadataSchema.safeParse(omit(metadata, field)).success).toBe(false);
+      expect(jobRecordMetadataSchema.safeParse(omit(metadata, field)).success).toBe(false);
     }
   );
 
   it('should accept null relative accuracies', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, maxRelativeAccuracyCEP90: null, maxRelativeAccuracyLEP90: null }).success).toBe(true);
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, maxRelativeAccuracyCEP90: null, maxRelativeAccuracyLEP90: null }).success).toBe(true);
   });
 
   it.each([
@@ -59,44 +61,44 @@ describe('catalogRecordMetadataSchema', () => {
     ['maxAbsoluteAccuracySEP90', 1000],
     ['maxRelativeAccuracySEP90', 1000],
   ])('should reject %s out of range', (field, value) => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, [field]: value }).success).toBe(false);
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, [field]: value }).success).toBe(false);
   });
 
   it('should accept SEP90 accuracies up to 999', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 999, maxRelativeAccuracySEP90: 999 }).success).toBe(true);
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 999, maxRelativeAccuracySEP90: 999 }).success).toBe(true);
   });
 
   it.each([
     ['imagingTimeBeginUTC', { imagingTimeBeginUTC: '2025-03-01T00:00:00.000Z' }],
     ['minResolutionMeter', { minResolutionMeter: 3 }],
   ])('should reject a record whose %s is out of order', (field, changes) => {
-    const result = catalogRecordMetadataSchema.safeParse({ ...metadata, ...changes });
+    const result = jobRecordMetadataSchema.safeParse({ ...metadata, ...changes });
 
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
   });
 
   it('should trim the classification', () => {
-    expect(catalogRecordMetadataSchema.parse({ ...metadata, classification: ' 5 ' }).classification).toBe('5');
+    expect(jobRecordMetadataSchema.parse({ ...metadata, classification: ' 5 ' }).classification).toBe('5');
   });
 
   it('should accept keywords', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, keywords: 'sample, city' }).success).toBe(true);
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, keywords: 'sample, city' }).success).toBe(true);
   });
 
   it('should reject a product type that is not 3D', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, productType: 'Orthophoto' }).success).toBe(false);
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, productType: 'Orthophoto' }).success).toBe(false);
   });
 
   it('should reject unknown fields', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, productBBox: '1,2,3,4' }).success).toBe(false);
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, productBBox: '1,2,3,4' }).success).toBe(false);
   });
 
   it('should simplify the whitespace of the product name', () => {
-    expect(catalogRecordMetadataSchema.parse({ ...metadata, productName: '  sample   north ' }).productName).toBe('sample north');
+    expect(jobRecordMetadataSchema.parse({ ...metadata, productName: '  sample   north ' }).productName).toBe('sample north');
   });
 
   it('should reject an srsId that is not an EPSG code', () => {
-    expect(catalogRecordMetadataSchema.safeParse({ ...metadata, srsId: '99999' }).success).toBe(false);
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, srsId: '99999' }).success).toBe(false);
   });
 });
 
@@ -113,7 +115,6 @@ describe('productIdSchema', () => {
 describe('catalogRecordResponseSchema', () => {
   const record = {
     id: '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10',
-    productId: 'SAMPLE_3D',
     productVersion: 1,
     ...metadata,
     productStatus: 'UNPUBLISHED',
