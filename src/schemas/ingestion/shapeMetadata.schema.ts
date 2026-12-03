@@ -1,35 +1,55 @@
 import { z } from 'zod';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
-import { productIdSchema as productIdRule, productNameSchema as productNameRule, srsIdSchema as srsIdRule } from '../core/product.schema';
-import { SHAPE_METADATA_FIELDS, SHAPE_METADATA_LIST_SEPARATOR } from '../../constants/ingestion/shapeMetadata';
+import { VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion/messages';
+import { SHAPE_METADATA_FIELDS as FIELDS, SHAPE_METADATA_LIST_SEPARATOR } from '../../constants/ingestion/shapeMetadata';
 import {
-  MESSAGES,
-  errorMap,
-  numberSchema,
-  resolutionMeterSchema,
-  accuracySchema,
-  absoluteAccuracySep90Schema,
-  relativeAccuracySep90Schema,
-} from './common.schema';
+  maxAbsoluteAccuracyCEP90Schema,
+  maxAbsoluteAccuracyLEP90Schema,
+  maxAbsoluteAccuracySEP90Schema,
+  maxRelativeAccuracyCEP90Schema,
+  maxRelativeAccuracyLEP90Schema,
+  maxRelativeAccuracySEP90Schema,
+  maxResolutionMeterSchema,
+  minResolutionMeterSchema,
+  producerNameSchema,
+  productIdSchema,
+  productionSystemSchema,
+  productionSystemVersionSchema,
+  productNameSchema,
+  regionSchema,
+  sensorsSchema,
+  srsIdSchema,
+  srsNameSchema,
+} from '../fields/fields.schema';
 
-const FIELDS = SHAPE_METADATA_FIELDS;
+const errorMap =
+  (message: string): z.ZodErrorMap =>
+  (issue) => ({
+    message:
+      issue.code === z.ZodIssueCode.invalid_type && (issue.received === 'undefined' || issue.received === 'null') ? MESSAGES.mandatory : message,
+  });
 
 const blankToUndefined = (value: unknown): unknown => (value === null || (typeof value === 'string' && value.trim() === '') ? undefined : value);
 
 const optional = <T extends z.ZodTypeAny>(schema: T): z.ZodEffects<z.ZodOptional<T>, z.output<T> | undefined, unknown> =>
   z.preprocess(blankToUndefined, schema.optional());
 
-const trimmedTextSchema = z.string({ errorMap: errorMap(MESSAGES.text) }).trim();
+const textCell = z
+  .string({ errorMap: errorMap(MESSAGES.text) })
+  .trim()
+  .min(1, MESSAGES.mandatory);
 
-const textSchema = trimmedTextSchema.min(1, MESSAGES.mandatory);
+const numberCell = z.number({ errorMap: errorMap(MESSAGES.number) }).finite(MESSAGES.number);
 
-const productIdSchema = textSchema.pipe(productIdRule);
+const listCell = z.string({ errorMap: errorMap(MESSAGES.list) }).transform((value) => [
+  ...new Set(
+    value
+      .split(SHAPE_METADATA_LIST_SEPARATOR)
+      .map((item) => item.trim())
+      .filter((item) => item !== '')
+  ),
+]);
 
-const srsIdSchema = textSchema.pipe(srsIdRule);
-
-const productNameSchema = z.string({ errorMap: errorMap(MESSAGES.text) }).pipe(productNameRule);
-
-const dateSchema = z.preprocess(
+const dateCell = z.preprocess(
   (value) => {
     if (typeof value === 'object' && value !== null && 'year' in value && 'month' in value && 'day' in value) {
       const [year, month, day] = [Number(value.year), Number(value.month), Number(value.day)];
@@ -42,51 +62,37 @@ const dateSchema = z.preprocess(
   z.date({ errorMap: errorMap(MESSAGES.date) })
 );
 
-const listSchema = (minItems: number): z.ZodEffects<z.ZodEffects<z.ZodString, string[], string>, string[], string> =>
-  z
-    .string({ errorMap: errorMap(MESSAGES.list) })
-    .transform((value) => [
-      ...new Set(
-        value
-          .split(SHAPE_METADATA_LIST_SEPARATOR)
-          .map((item) => item.trim())
-          .filter((item) => item !== '')
-      ),
-    ])
-    .refine((items) => items.length >= minItems, MESSAGES.list);
-
-const sensorsSchema = listSchema(INGESTION_VALIDATIONS.sensors.minItems);
-const regionsSchema = listSchema(INGESTION_VALIDATIONS.region.minItems);
+const citiesSchema = z.array(z.string()).min(1, MESSAGES.list);
 
 export const shapeMetadataRowSchema = z
   .object({
-    [FIELDS.prodID]: productIdSchema,
-    [FIELDS.prodName]: productNameSchema,
-    [FIELDS.srsId]: srsIdSchema,
-    [FIELDS.srsName]: textSchema,
-    [FIELDS.producer]: textSchema,
-    [FIELDS.prodSys]: textSchema,
-    [FIELDS.prodVer]: textSchema,
-    [FIELDS.prodDate]: dateSchema,
-    [FIELDS.dateStart]: dateSchema,
-    [FIELDS.dateEnd]: dateSchema,
-    [FIELDS.minResM]: resolutionMeterSchema,
-    [FIELDS.maxResM]: resolutionMeterSchema,
-    [FIELDS.absCep90]: accuracySchema,
-    [FIELDS.absLep90]: accuracySchema,
-    [FIELDS.sensors]: sensorsSchema,
-    [FIELDS.id]: numberSchema.int(MESSAGES.integer).nonnegative(MESSAGES.integer),
-    [FIELDS.countries]: regionsSchema,
-    [FIELDS.absSep90]: optional(absoluteAccuracySep90Schema),
-    [FIELDS.relCep90]: optional(accuracySchema),
-    [FIELDS.relLep90]: optional(accuracySchema),
-    [FIELDS.relSep90]: optional(relativeAccuracySep90Schema),
-    [FIELDS.desc]: optional(textSchema),
-    [FIELDS.cities]: optional(regionsSchema),
-    [FIELDS.inliersAmt]: optional(numberSchema),
-    [FIELDS.accAlg]: optional(textSchema),
-    [FIELDS.mean]: optional(numberSchema),
-    [FIELDS.std]: optional(numberSchema),
+    [FIELDS.prodID]: textCell.pipe(productIdSchema),
+    [FIELDS.prodName]: z.string({ errorMap: errorMap(MESSAGES.text) }).pipe(productNameSchema),
+    [FIELDS.srsId]: textCell.pipe(srsIdSchema),
+    [FIELDS.srsName]: textCell.pipe(srsNameSchema),
+    [FIELDS.producer]: textCell.pipe(producerNameSchema),
+    [FIELDS.prodSys]: textCell.pipe(productionSystemSchema),
+    [FIELDS.prodVer]: textCell.pipe(productionSystemVersionSchema),
+    [FIELDS.prodDate]: dateCell,
+    [FIELDS.dateStart]: dateCell,
+    [FIELDS.dateEnd]: dateCell,
+    [FIELDS.minResM]: numberCell.pipe(minResolutionMeterSchema),
+    [FIELDS.maxResM]: numberCell.pipe(maxResolutionMeterSchema),
+    [FIELDS.absCep90]: numberCell.pipe(maxAbsoluteAccuracyCEP90Schema),
+    [FIELDS.absLep90]: numberCell.pipe(maxAbsoluteAccuracyLEP90Schema),
+    [FIELDS.sensors]: listCell.pipe(sensorsSchema),
+    [FIELDS.id]: numberCell.int(MESSAGES.integer).nonnegative(MESSAGES.integer),
+    [FIELDS.countries]: listCell.pipe(regionSchema),
+    [FIELDS.absSep90]: optional(numberCell.pipe(maxAbsoluteAccuracySEP90Schema)),
+    [FIELDS.relCep90]: optional(numberCell.pipe(maxRelativeAccuracyCEP90Schema)),
+    [FIELDS.relLep90]: optional(numberCell.pipe(maxRelativeAccuracyLEP90Schema)),
+    [FIELDS.relSep90]: optional(numberCell.pipe(maxRelativeAccuracySEP90Schema)),
+    [FIELDS.desc]: optional(textCell),
+    [FIELDS.cities]: optional(listCell.pipe(citiesSchema)),
+    [FIELDS.inliersAmt]: optional(numberCell),
+    [FIELDS.accAlg]: optional(textCell),
+    [FIELDS.mean]: optional(numberCell),
+    [FIELDS.std]: optional(numberCell),
   })
   .refine((row) => row.minResM <= row.maxResM, { path: [FIELDS.minResM], message: `must not be greater than ${FIELDS.maxResM}` })
   .refine((row) => row.dateStart <= row.dateEnd, { path: [FIELDS.dateStart], message: `must not be later than ${FIELDS.dateEnd}` })

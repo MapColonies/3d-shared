@@ -47,89 +47,6 @@ components:
       description: Regions included in the product
       example:
         - France
-    productId:
-      type: string
-      pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
-      description: External id of the product
-      example: SAMPLE_3D
-    productName:
-      type: string
-      minLength: 1
-      maxLength: 120
-      description: Name of product
-      example: sample
-    imagingTimeBeginUTC:
-      type: string
-      format: date-time
-      description: Oldest imaging date of the parts
-      example: 2025-01-01T00:00:00.000Z
-    imagingTimeEndUTC:
-      type: string
-      format: date-time
-      description: Newest imaging date of the parts
-      example: 2025-02-01T00:00:00.000Z
-    minResolutionMeter:
-      type: number
-      minimum: 0.01
-      maximum: 8000
-      description: Minimum resolution in meters
-      example: 0.5
-    maxResolutionMeter:
-      type: number
-      minimum: 0.01
-      maximum: 8000
-      description: Maximum resolution in meters
-      example: 2
-    maxAbsoluteAccuracyCEP90:
-      type: number
-      minimum: 0
-      maximum: 999
-      description: Maximum absolute CEP90 horizontal accuracy
-      example: 3
-    maxAbsoluteAccuracyLEP90:
-      type: number
-      minimum: 0
-      maximum: 999
-      description: Maximum absolute LEP90 vertical accuracy
-      example: 4
-    maxAbsoluteAccuracySEP90:
-      type: number
-      nullable: true
-      minimum: 0
-      maximum: 999
-      description: Maximum absolute SEP90 spherical accuracy
-      example: 5
-    maxRelativeAccuracyCEP90:
-      type: number
-      nullable: true
-      minimum: 0
-      maximum: 999
-      description: Maximum relative CEP90 horizontal accuracy
-      example: 1
-    maxRelativeAccuracyLEP90:
-      type: number
-      nullable: true
-      minimum: 0
-      maximum: 999
-      description: Maximum relative LEP90 vertical accuracy
-      example: 1.5
-    maxRelativeAccuracySEP90:
-      type: number
-      nullable: true
-      minimum: 0
-      maximum: 999
-      description: Maximum relative SEP90 spherical accuracy
-      example: 2
-    sensors:
-      type: array
-      items:
-        type: string
-        minLength: 1
-      minItems: 1
-      description: Sensors used for the product
-      example:
-        - UAV
-        - OTHER
     footprint:
       anyOf:
         - type: object
@@ -200,6 +117,17 @@ components:
               - 20.62
             - - 10.28
               - 20.6
+    productId:
+      type: string
+      pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
+      description: External id of the product
+      example: SAMPLE_3D
+    productName:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: Name of product
+      example: sample
     srsId:
       type: string
       minLength: 1
@@ -210,6 +138,11 @@ components:
       minLength: 1
       description: Name of the reference system
       example: WGS84GEO
+    producerName:
+      type: string
+      minLength: 1
+      description: Name of the producer (product owner)
+      example: ACME
     productionSystem:
       type: string
       minLength: 1
@@ -226,11 +159,78 @@ components:
       format: date-time
       description: Production date of the product
       example: 2025-03-01T00:00:00.000Z
-    producerName:
+    maxAbsoluteAccuracyCEP90:
+      type: number
+      minimum: 0
+      maximum: 999
+      description: Maximum absolute CEP90 horizontal accuracy
+      example: 3
+    imagingTimeBeginUTC:
       type: string
-      minLength: 1
-      description: Name of the producer (product owner)
-      example: ACME
+      format: date-time
+      description: Oldest imaging date of the parts
+      example: 2025-01-01T00:00:00.000Z
+    imagingTimeEndUTC:
+      type: string
+      format: date-time
+      description: Newest imaging date of the parts
+      example: 2025-02-01T00:00:00.000Z
+    minResolutionMeter:
+      type: number
+      minimum: 0.01
+      maximum: 8000
+      description: Minimum resolution in meters
+      example: 0.5
+    maxResolutionMeter:
+      type: number
+      minimum: 0.01
+      maximum: 8000
+      description: Maximum resolution in meters
+      example: 2
+    maxAbsoluteAccuracyLEP90:
+      type: number
+      minimum: 0
+      maximum: 999
+      description: Maximum absolute LEP90 vertical accuracy
+      example: 4
+    maxAbsoluteAccuracySEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 250
+      description: Maximum absolute SEP90 spherical accuracy
+      example: 5
+    maxRelativeAccuracyCEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 999
+      description: Maximum relative CEP90 horizontal accuracy
+      example: 1
+    maxRelativeAccuracyLEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 999
+      description: Maximum relative LEP90 vertical accuracy
+      example: 1.5
+    maxRelativeAccuracySEP90:
+      type: number
+      nullable: true
+      minimum: 0
+      maximum: 100
+      description: Maximum relative SEP90 spherical accuracy
+      example: 2
+    sensors:
+      type: array
+      items:
+        type: string
+        minLength: 1
+      minItems: 1
+      description: Sensors used for the product
+      example:
+        - UAV
+        - OTHER
     id:
       type: string
       format: uuid
@@ -306,10 +306,26 @@ components:
           $ref: "#/components/schemas/classification"
         region:
           $ref: "#/components/schemas/region"
+        footprint:
+          $ref: "#/components/schemas/footprint"
         productId:
           $ref: "#/components/schemas/productId"
         productName:
           $ref: "#/components/schemas/productName"
+        srsId:
+          $ref: "#/components/schemas/srsId"
+        srsName:
+          $ref: "#/components/schemas/srsName"
+        producerName:
+          $ref: "#/components/schemas/producerName"
+        productionSystem:
+          $ref: "#/components/schemas/productionSystem"
+        productionSystemVersion:
+          $ref: "#/components/schemas/productionSystemVersion"
+        productionDate:
+          $ref: "#/components/schemas/productionDate"
+        maxAbsoluteAccuracyCEP90:
+          $ref: "#/components/schemas/maxAbsoluteAccuracyCEP90"
         imagingTimeBeginUTC:
           $ref: "#/components/schemas/imagingTimeBeginUTC"
         imagingTimeEndUTC:
@@ -318,8 +334,6 @@ components:
           $ref: "#/components/schemas/minResolutionMeter"
         maxResolutionMeter:
           $ref: "#/components/schemas/maxResolutionMeter"
-        maxAbsoluteAccuracyCEP90:
-          $ref: "#/components/schemas/maxAbsoluteAccuracyCEP90"
         maxAbsoluteAccuracyLEP90:
           $ref: "#/components/schemas/maxAbsoluteAccuracyLEP90"
         maxAbsoluteAccuracySEP90:
@@ -332,20 +346,6 @@ components:
           $ref: "#/components/schemas/maxRelativeAccuracySEP90"
         sensors:
           $ref: "#/components/schemas/sensors"
-        footprint:
-          $ref: "#/components/schemas/footprint"
-        srsId:
-          $ref: "#/components/schemas/srsId"
-        srsName:
-          $ref: "#/components/schemas/srsName"
-        productionSystem:
-          $ref: "#/components/schemas/productionSystem"
-        productionSystemVersion:
-          $ref: "#/components/schemas/productionSystemVersion"
-        productionDate:
-          $ref: "#/components/schemas/productionDate"
-        producerName:
-          $ref: "#/components/schemas/producerName"
         id:
           $ref: "#/components/schemas/id"
         productVersion:
@@ -362,22 +362,22 @@ components:
         - productType
         - classification
         - region
+        - footprint
         - productId
         - productName
+        - srsId
+        - srsName
+        - producerName
+        - productionSystem
+        - productionSystemVersion
+        - productionDate
+        - maxAbsoluteAccuracyCEP90
         - imagingTimeBeginUTC
         - imagingTimeEndUTC
         - minResolutionMeter
         - maxResolutionMeter
-        - maxAbsoluteAccuracyCEP90
         - maxAbsoluteAccuracyLEP90
         - sensors
-        - footprint
-        - srsId
-        - srsName
-        - productionSystem
-        - productionSystemVersion
-        - productionDate
-        - producerName
         - id
         - productVersion
         - productStatus

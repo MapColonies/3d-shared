@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { catalogRecordResponseSchema, productIdSchema } from '../../src/schemas/catalog';
+import { catalogRecordResponseSchema } from '../../src/schemas/catalog';
+import { productIdSchema } from '../../src/schemas/fields';
 import { jobRecordMetadataSchema } from '../../src/schemas/jobnik';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 
@@ -58,14 +59,14 @@ describe('jobRecordMetadataSchema', () => {
   it.each([
     ['minResolutionMeter', 0.001],
     ['maxAbsoluteAccuracyCEP90', 1000],
-    ['maxAbsoluteAccuracySEP90', 1000],
-    ['maxRelativeAccuracySEP90', 1000],
+    ['maxAbsoluteAccuracySEP90', 251],
+    ['maxRelativeAccuracySEP90', 101],
   ])('should reject %s out of range', (field, value) => {
     expect(jobRecordMetadataSchema.safeParse({ ...metadata, [field]: value }).success).toBe(false);
   });
 
-  it('should accept SEP90 accuracies up to 999', () => {
-    expect(jobRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 999, maxRelativeAccuracySEP90: 999 }).success).toBe(true);
+  it('should accept the SEP90 accuracies up to the ShapeMetadata limits', () => {
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 250, maxRelativeAccuracySEP90: 100 }).success).toBe(true);
   });
 
   it.each([

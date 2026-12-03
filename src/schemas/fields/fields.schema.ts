@@ -1,15 +1,12 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { RecordStatus, RecordType } from '@map-colonies/types';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
+import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
+import { VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion/messages';
+import { isEpsgCode } from '../../utils/epsg';
+import { simplifyProductName } from '../../utils/productName';
 import { geometrySchema } from '../core/geo.schema';
-import {
-  classificationSchema as classificationRule,
-  productIdSchema as productIdRule,
-  productNameSchema as productNameRule,
-  srsIdSchema as srsIdRule,
-} from '../core/product.schema';
 
 extendZodWithOpenApi(z);
 
@@ -17,12 +14,27 @@ const PRODUCTION_SYSTEM_VERSION_MAX_LENGTH = 20;
 const DESCRIPTION_MAX_LENGTH = 500;
 const FOOTPRINT_EXAMPLE_BBOX = { west: 10.28, south: 20.6, east: 10.31, north: 20.62 };
 const { west, south, east, north } = FOOTPRINT_EXAMPLE_BBOX;
+const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName;
 
-const range = ({ min, max }: { min: number; max: number }): z.ZodNumber => z.number().min(min).max(max);
+const range = ({ min, max }: { min: number; max: number }): z.ZodNumber =>
+  z.number().finite(MESSAGES.number).min(min, `must be between ${min} and ${max}`).max(max, `must be between ${min} and ${max}`);
 
 const dateTimeSchema = z.string().datetime({ offset: true });
 
-const textSchema = z.string().trim().min(1);
+const textSchema = z.string().trim().min(1, MESSAGES.mandatory);
+
+const listSchema = (minItems: number): z.ZodArray<typeof textSchema> => z.array(textSchema).min(minItems, MESSAGES.list);
+
+const productIdRule = z.string().trim().regex(new RegExp(INGESTION_VALIDATIONS.productId.pattern), MESSAGES.productId);
+
+const productNameRule = z
+  .string()
+  .transform(simplifyProductName)
+  .pipe(z.string().min(1, MESSAGES.mandatory).max(PRODUCT_NAME_MAX_LENGTH, `must be at most ${PRODUCT_NAME_MAX_LENGTH} characters`));
+
+const srsIdRule = textSchema.refine(isEpsgCode, MESSAGES.srsId);
+
+const classificationRule = z.string().trim().regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern));
 
 interface RecordRanges {
   imagingTimeBeginUTC: string;
@@ -91,7 +103,7 @@ export const maxAbsoluteAccuracyLEP90Schema = range(INGESTION_VALIDATIONS.accura
   .describe('Maximum absolute LEP90 vertical accuracy')
   .openapi('maxAbsoluteAccuracyLEP90', { example: 4 });
 
-export const maxAbsoluteAccuracySEP90Schema = range(INGESTION_VALIDATIONS.accuracy)
+export const maxAbsoluteAccuracySEP90Schema = range(INGESTION_VALIDATIONS.absoluteAccuracySep90)
   .nullish()
   .describe('Maximum absolute SEP90 spherical accuracy')
   .openapi('maxAbsoluteAccuracySEP90', { example: 5 });
@@ -106,14 +118,12 @@ export const maxRelativeAccuracyLEP90Schema = range(INGESTION_VALIDATIONS.accura
   .describe('Maximum relative LEP90 vertical accuracy')
   .openapi('maxRelativeAccuracyLEP90', { example: 1.5 });
 
-export const maxRelativeAccuracySEP90Schema = range(INGESTION_VALIDATIONS.accuracy)
+export const maxRelativeAccuracySEP90Schema = range(INGESTION_VALIDATIONS.relativeAccuracySep90)
   .nullish()
   .describe('Maximum relative SEP90 spherical accuracy')
   .openapi('maxRelativeAccuracySEP90', { example: 2 });
 
-export const sensorsSchema = z
-  .array(textSchema)
-  .min(INGESTION_VALIDATIONS.sensors.minItems)
+export const sensorsSchema = listSchema(INGESTION_VALIDATIONS.sensors.minItems)
   .describe('Sensors used for the product')
   .openapi('sensors', { example: ['UAV', 'OTHER'] });
 
@@ -136,9 +146,8 @@ export const srsIdSchema = srsIdRule.describe('EPSG code of the reference system
 
 export const srsNameSchema = textSchema.describe('Name of the reference system').openapi('srsName', { example: 'WGS84GEO' });
 
-export const regionSchema = z
-  .array(textSchema)
-  .min(INGESTION_VALIDATIONS.region.minItems)
+export const regionSchema = listSchema(INGESTION_VALIDATIONS.region.minItems)
+  .transform((regions) => [...new Set(regions)])
   .describe('Regions included in the product')
   .openapi('region', { example: ['France'] });
 

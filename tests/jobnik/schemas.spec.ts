@@ -136,8 +136,8 @@ describe('task schemas', () => {
   it.each([
     ['minResolutionMeter', { minResolutionMeter: 0.001 }],
     ['maxAbsoluteAccuracyCEP90', { maxAbsoluteAccuracyCEP90: 1000 }],
-    ['maxAbsoluteAccuracySEP90', { maxAbsoluteAccuracySEP90: 1000 }],
-    ['maxRelativeAccuracySEP90', { maxRelativeAccuracySEP90: 1000 }],
+    ['maxAbsoluteAccuracySEP90', { maxAbsoluteAccuracySEP90: 251 }],
+    ['maxRelativeAccuracySEP90', { maxRelativeAccuracySEP90: 101 }],
     ['minResolutionMeter', { minResolutionMeter: 2, maxResolutionMeter: 1 }],
     ['imagingTimeBeginUTC', { imagingTimeBeginUTC: '2025-07-09T00:00:00.000Z' }],
     ['productName', { productName: 'a'.repeat(121) }],
