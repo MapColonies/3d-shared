@@ -3,10 +3,10 @@ import { simplifyProductName } from '../../src/utils/productName';
 
 describe('simplifyProductName', () => {
   it.each([
-    ['afula', 'afula'],
-    ['  afula  north ', 'afula north'],
+    ['sample', 'sample'],
+    ['  sample  north ', 'sample north'],
     ['    aaa    ffgf dsv  dsv      r    ', 'aaa ffgf dsv dsv r'],
-    ['afula\tnorth', 'afula\tnorth'],
+    ['sample\tnorth', 'sample\tnorth'],
   ])('should simplify the product name %o', (value, simplified) => {
     expect(simplifyProductName(value)).toBe(simplified);
   });

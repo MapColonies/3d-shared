@@ -8,7 +8,7 @@ import type {
   insertRecordTaskSchema,
   modelTaskSchema,
   planUploadTaskSchema,
-  recordMetadataSchema,
+  jobRecordMetadataSchema,
   uploadFilesTaskSchema,
   validateShapefilesTaskSchema,
 } from '../../schemas/jobnik/tasks.schema';
@@ -33,7 +33,7 @@ export type PlanUploadTask = z.input<typeof planUploadTaskSchema>;
 export type UploadFilesTask = z.input<typeof uploadFilesTaskSchema>;
 export type DeleteFilesTask = z.input<typeof deleteFilesTaskSchema>;
 export type InsertPartsTask = z.input<typeof insertPartsTaskSchema>;
-export type RecordMetadata = z.input<typeof recordMetadataSchema>;
+export type JobRecordMetadata = z.input<typeof jobRecordMetadataSchema>;
 export type InsertRecordTask = z.input<typeof insertRecordTaskSchema>;
 export type ModelTask = z.input<typeof modelTaskSchema>;
 

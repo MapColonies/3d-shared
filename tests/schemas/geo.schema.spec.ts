@@ -2,24 +2,24 @@ import { describe, it, expect } from 'vitest';
 import { bboxSchema, polygonSchema, multiPolygonSchema, geometrySchema } from '../../src/schemas/core/geo.schema';
 
 const ring2D = [
-  [34.45, 31.48],
-  [34.46, 31.48],
-  [34.46, 31.49],
-  [34.45, 31.48],
+  [10.45, 20.48],
+  [10.46, 20.48],
+  [10.46, 20.49],
+  [10.45, 20.48],
 ];
 
 const ring3D = [
-  [35.0, 32.0, 5],
-  [35.1, 32.0, 6],
-  [35.1, 32.1, 7],
-  [35.0, 32.0, 5],
+  [11.0, 21.0, 5],
+  [11.1, 21.0, 6],
+  [11.1, 21.1, 7],
+  [11.0, 21.0, 5],
 ];
 
 const mixedRing = [
-  [34.45, 31.48],
-  [34.46, 31.48],
-  [34.46, 31.49, 7],
-  [34.45, 31.48],
+  [10.45, 20.48],
+  [10.46, 20.48],
+  [10.46, 20.49, 7],
+  [10.45, 20.48],
 ];
 
 describe('geo.schema', () => {
@@ -29,10 +29,10 @@ describe('geo.schema', () => {
         type: 'Polygon',
         coordinates: [
           [
-            [34.45, 31.48],
-            [34.46, 31.48],
-            [34.46, 31.49],
-            [34.45, 31.48],
+            [10.45, 20.48],
+            [10.46, 20.48],
+            [10.46, 20.49],
+            [10.45, 20.48],
           ],
         ],
       };
@@ -45,10 +45,10 @@ describe('geo.schema', () => {
         type: 'Polygon',
         coordinates: [
           [
-            [34.45, 31.48, 10],
-            [34.46, 31.48, 12],
-            [34.46, 31.49, 8],
-            [34.45, 31.48, 10],
+            [10.45, 20.48, 10],
+            [10.46, 20.48, 12],
+            [10.46, 20.49, 8],
+            [10.45, 20.48, 10],
           ],
         ],
       };
@@ -57,7 +57,7 @@ describe('geo.schema', () => {
     });
 
     it('should reject the wrong "type" literal', () => {
-      const notPolygon = { type: 'MultiPolygon', coordinates: [[[34.45, 31.48]]] };
+      const notPolygon = { type: 'MultiPolygon', coordinates: [[[10.45, 20.48]]] };
 
       expect(polygonSchema.safeParse(notPolygon).success).toBe(false);
     });
@@ -68,8 +68,8 @@ describe('geo.schema', () => {
       expect(polygonSchema.safeParse(bad).success).toBe(false);
     });
 
-    it('should reject a coordinate with only one number ([34.45])', () => {
-      const bad = { type: 'Polygon', coordinates: [[[34.45], ...ring2D.slice(1)]] };
+    it('should reject a coordinate with only one number ([10.45])', () => {
+      const bad = { type: 'Polygon', coordinates: [[[10.45], ...ring2D.slice(1)]] };
 
       expect(polygonSchema.safeParse(bad).success).toBe(false);
     });
@@ -81,7 +81,7 @@ describe('geo.schema', () => {
     });
 
     it('should reject a coordinate with four numbers', () => {
-      const bad = { type: 'Polygon', coordinates: [[[34.45, 31.48, 10, 5], ...ring2D.slice(1)]] };
+      const bad = { type: 'Polygon', coordinates: [[[10.45, 20.48, 10, 5], ...ring2D.slice(1)]] };
 
       expect(polygonSchema.safeParse(bad).success).toBe(false);
     });
@@ -123,17 +123,17 @@ describe('geo.schema', () => {
     });
 
     it('should reject an unsupported geometry type', () => {
-      expect(geometrySchema.safeParse({ type: 'Point', coordinates: [34.45, 31.48] }).success).toBe(false);
+      expect(geometrySchema.safeParse({ type: 'Point', coordinates: [10.45, 20.48] }).success).toBe(false);
     });
   });
 
   describe('bboxSchema', () => {
     it('should accept exactly four numbers', () => {
-      expect(bboxSchema.safeParse([34.45, 31.48, 34.46, 31.49]).success).toBe(true);
+      expect(bboxSchema.safeParse([10.45, 20.48, 10.46, 20.49]).success).toBe(true);
     });
 
     it('should reject fewer than four numbers', () => {
-      expect(bboxSchema.safeParse([34.45, 31.48, 34.46]).success).toBe(false);
+      expect(bboxSchema.safeParse([10.45, 20.48, 10.46]).success).toBe(false);
     });
   });
 });

@@ -3,9 +3,9 @@ import { ingestion3DPayloadSchema, ingestion3DDeleteJobParamsSchema } from '../.
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../src/constants/core';
 
 const validPayload = {
-  modelPath: '\\\\share\\models\\afula\\data\\tileset.json',
-  productShapefilePath: '\\\\share\\models\\afula\\shape\\Product.shp',
-  metadataShapefilePath: '\\\\share\\models\\afula\\shape\\ShapeMetadata.shp',
+  modelPath: '\\\\share\\models\\sample\\data\\tileset.json',
+  productShapefilePath: '\\\\share\\models\\sample\\shape\\Product.shp',
+  metadataShapefilePath: '\\\\share\\models\\sample\\shape\\ShapeMetadata.shp',
   productType: LAYER_3D_PRODUCT_TYPE_LIST[0],
   classification: 'abc123',
   region: ['France'],
@@ -102,6 +102,7 @@ describe('ingestion3DPayloadSchema', () => {
     { description: 'a description' },
     { keywords: 'city,model' },
     { productSubType: 'mesh', description: 'a description', keywords: 'city,model' },
+    { productSubType: null, description: null, keywords: null },
   ])('should accept the optional fields %o', (optionals) => {
     expect(ingestion3DPayloadSchema.parse({ ...validPayload, ...optionals })).toEqual({ ...validPayload, ...optionals });
   });
@@ -109,7 +110,7 @@ describe('ingestion3DPayloadSchema', () => {
   it.each([
     ['productSubType', 1],
     ['description', 1],
-    ['productSubType', null],
+    ['description', 'x'.repeat(501)],
     ['description', ['text']],
     ['keywords', 1],
     ['keywords', ['city']],
@@ -146,10 +147,10 @@ describe('ingestion3DPayloadSchema', () => {
 //       type: 'Polygon',
 //       coordinates: [
 //         [
-//           [34.45, 31.48],
-//           [34.46, 31.48],
-//           [34.46, 31.49],
-//           [34.45, 31.48],
+//           [10.45, 20.48],
+//           [10.46, 20.48],
+//           [10.46, 20.49],
+//           [10.45, 20.48],
 //         ],
 //       ],
 //     },
@@ -161,7 +162,7 @@ describe('ingestion3DPayloadSchema', () => {
 //     maxRelativeAccuracyLEP90: 1,
 //     maxResolutionMeter: 1,
 //     minResolutionMeter: 0.5,
-//     productBoundingBox: '34.45,31.48,34.46,31.49',
+//     productBoundingBox: '10.45,20.48,10.46,20.49',
 //     sensors: ['sensor-1'],
 //   };
 //
@@ -253,7 +254,7 @@ describe('ingestion3DPayloadSchema', () => {
 /* eslint-enable vitest/no-commented-out-tests */
 
 describe('ingestion3DDeleteJobParamsSchema', () => {
-  const validJob = { modelId: '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10', productId: 'AFL', productName: 'afula' };
+  const validJob = { modelId: '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10', productId: 'PRD', productName: 'sample' };
 
   it('should accept the modelId, productId and productName', () => {
     expect(ingestion3DDeleteJobParamsSchema.safeParse(validJob)).toEqual({ success: true, data: validJob });

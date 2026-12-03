@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
-import { isEpsgCode } from '../../utils/epsg';
-import { simplifyProductName } from '../../utils/productName';
+import { productIdSchema as productIdRule, productNameSchema as productNameRule, srsIdSchema as srsIdRule } from '../core/product.schema';
 import { SHAPE_METADATA_FIELDS, SHAPE_METADATA_LIST_SEPARATOR } from '../../constants/ingestion/shapeMetadata';
 import {
   MESSAGES,
@@ -24,19 +23,11 @@ const trimmedTextSchema = z.string({ errorMap: errorMap(MESSAGES.text) }).trim()
 
 const textSchema = trimmedTextSchema.min(1, MESSAGES.mandatory);
 
-const productIdSchema = textSchema.pipe(z.string().regex(new RegExp(INGESTION_VALIDATIONS.productId.pattern), MESSAGES.productId));
+const productIdSchema = textSchema.pipe(productIdRule);
 
-const srsIdSchema = textSchema.pipe(z.string().refine(isEpsgCode, MESSAGES.srsId));
+const srsIdSchema = textSchema.pipe(srsIdRule);
 
-const productNameSchema = z
-  .string({ errorMap: errorMap(MESSAGES.text) })
-  .transform(simplifyProductName)
-  .pipe(
-    z
-      .string()
-      .min(1, MESSAGES.mandatory)
-      .max(INGESTION_VALIDATIONS.productName.maxLength, `must be at most ${INGESTION_VALIDATIONS.productName.maxLength} characters`)
-  );
+const productNameSchema = z.string({ errorMap: errorMap(MESSAGES.text) }).pipe(productNameRule);
 
 const dateSchema = z.preprocess(
   (value) => {

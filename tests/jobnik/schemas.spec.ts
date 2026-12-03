@@ -7,10 +7,10 @@ import {
   jobDataSchema,
   modelTaskSchema,
   planUploadTaskSchema,
-  relativePathSchema,
   uploadFilesTaskSchema,
   validateShapefilesTaskSchema,
 } from '../../src/schemas/jobnik';
+import { relativePathSchema } from '../../src/schemas/jobnik/common.schema';
 
 const modelId = '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10';
 
@@ -18,22 +18,22 @@ const footprint = {
   type: 'Polygon',
   coordinates: [
     [
-      [34, 32],
-      [35, 32],
-      [35, 33],
-      [34, 32],
+      [10, 20],
+      [11, 20],
+      [11, 21],
+      [10, 20],
     ],
   ],
 };
 
 const metadata = {
-  productId: 'AFL',
-  productName: 'afula',
+  productId: 'PRD',
+  productName: 'sample',
   productType: '3DPhotoRealistic',
   classification: 'abc123',
   srsId: '4326',
   srsName: 'WGS84GEO',
-  producerName: 'IDFMU',
+  producerName: 'ACME',
   productionSystem: 'sys',
   productionSystemVersion: '1',
   productionDate: '2025-07-10T00:00:00.000Z',
@@ -44,10 +44,12 @@ const metadata = {
   maxAbsoluteAccuracyCEP90: 2.5,
   maxAbsoluteAccuracyLEP90: 3,
   sensors: ['UAV'],
+  footprint,
+  region: ['France'],
 };
 
 describe('relativePathSchema', () => {
-  it.each(['afula/data', 'afula\\data\\tileset.json', 'afula/data\\tileset.json', ' afula '])('should accept %o', (path) => {
+  it.each(['sample/data', 'sample\\data\\tileset.json', 'sample/data\\tileset.json', ' sample '])('should accept %o', (path) => {
     expect(relativePathSchema.safeParse(path).success).toBe(true);
   });
 
@@ -58,14 +60,14 @@ describe('relativePathSchema', () => {
   it.each([
     '',
     '  ',
-    '/mnt/share/afula',
-    'C:\\share\\afula',
-    '\\\\server\\share\\afula',
-    'afula/../other',
+    '/mnt/share/sample',
+    'C:\\share\\sample',
+    '\\\\server\\share\\sample',
+    'sample/../other',
     '..\\other',
-    'afula\\..\\other',
-    'C:/share/afula',
-    'C:afula',
+    'sample\\..\\other',
+    'C:/share/sample',
+    'C:sample',
   ])('should reject %o', (path) => {
     expect(relativePathSchema.safeParse(path).success).toBe(false);
   });
@@ -73,21 +75,21 @@ describe('relativePathSchema', () => {
 
 describe('task schemas', () => {
   it.each([
-    ['validate-shapefiles', validateShapefilesTaskSchema, { modelId, metadataShapefilePath: 'afula/shape/ShapeMetadata.shp' }],
-    ['extract-3tz', extract3tzTaskSchema, { archivePath: 'afula/data/model.3tz', tempDir: `temp/${modelId}` }],
-    ['plan-upload', planUploadTaskSchema, { sourceDir: 'afula/data', s3KeyPrefix: modelId }],
-    ['upload-files', uploadFilesTaskSchema, { sourceDir: 'afula/data', s3KeyPrefix: modelId, keys: ['tileset.json', 'tiles/0.b3dm'] }],
+    ['validate-shapefiles', validateShapefilesTaskSchema, { modelId, metadataShapefilePath: 'sample/shape/ShapeMetadata.shp' }],
+    ['extract-3tz', extract3tzTaskSchema, { archivePath: 'sample/data/model.3tz', tempDir: `temp/${modelId}` }],
+    ['plan-upload', planUploadTaskSchema, { sourceDir: 'sample/data', s3KeyPrefix: modelId }],
+    ['upload-files', uploadFilesTaskSchema, { sourceDir: 'sample/data', s3KeyPrefix: modelId, keys: ['tileset.json', 'tiles/0.b3dm'] }],
     ['delete-temp-files', deleteFilesTaskSchema, { storageProvider: 'FS', paths: [`temp/${modelId}`] }],
     ['delete-model-files', deleteFilesTaskSchema, { storageProvider: 'S3', paths: [`${modelId}/`] }],
-    ['insert-parts', insertPartsTaskSchema, { modelId, metadataShapefilePath: 'afula/shape/ShapeMetadata.shp' }],
-    ['insert-record', insertRecordTaskSchema, { modelId, tilesetFilename: 'tileset.json', metadata, footprint, region: ['France'] }],
+    ['insert-parts', insertPartsTaskSchema, { modelId, metadataShapefilePath: 'sample/shape/ShapeMetadata.shp' }],
+    ['insert-record', insertRecordTaskSchema, { modelId, tilesetFilename: 'tileset.json', metadata }],
     ['delete-parts / delete-record', modelTaskSchema, { modelId }],
   ])('should accept the %s task data', (_stage, schema, data) => {
     expect(schema.safeParse(data).success).toBe(true);
   });
 
   it('should reject an upload-files task without keys', () => {
-    expect(uploadFilesTaskSchema.safeParse({ sourceDir: 'afula/data', s3KeyPrefix: modelId, keys: [] }).success).toBe(false);
+    expect(uploadFilesTaskSchema.safeParse({ sourceDir: 'sample/data', s3KeyPrefix: modelId, keys: [] }).success).toBe(false);
   });
 
   it('should reject an unknown storage provider', () => {
@@ -95,27 +97,36 @@ describe('task schemas', () => {
   });
 
   it('should reject a non uuid modelId', () => {
-    expect(modelTaskSchema.safeParse({ modelId: 'afula' }).success).toBe(false);
+    expect(modelTaskSchema.safeParse({ modelId: 'sample' }).success).toBe(false);
   });
 
-  it('should read the record dates from their ISO strings', () => {
-    const result = insertRecordTaskSchema.parse({ modelId, tilesetFilename: 'tileset.json', metadata, footprint, region: ['France'] });
+  it('should reject record dates that are not ISO date-times', () => {
+    const task = {
+      modelId,
+      tilesetFilename: 'tileset.json',
+      metadata: { ...metadata, imagingTimeBeginUTC: '06/07/2025' },
+    };
 
-    expect(result.metadata.imagingTimeBeginUTC).toEqual(new Date('2025-07-06T00:00:00.000Z'));
+    expect(insertRecordTaskSchema.safeParse(task).success).toBe(false);
+  });
+
+  it('should compare the imaging dates in time and not as text', () => {
+    const changes = { imagingTimeBeginUTC: '2025-07-08T02:00:00+03:00', imagingTimeEndUTC: '2025-07-08T00:00:00.000Z' };
+    const task = { modelId, tilesetFilename: 'tileset.json', metadata: { ...metadata, ...changes } };
+
+    expect(insertRecordTaskSchema.safeParse(task).success).toBe(true);
   });
 
   const insertRecord = (changes: Record<string, unknown>): unknown => ({
     modelId,
     tilesetFilename: 'tileset.json',
     metadata: { ...metadata, ...changes },
-    footprint,
-    region: ['France'],
   });
 
   it('should trim the record product id and collapse repeated whitespace in the product name', () => {
-    const result = insertRecordTaskSchema.parse(insertRecord({ productId: ' AFL_north ', productName: 'afula   north' }));
+    const result = insertRecordTaskSchema.parse(insertRecord({ productId: ' PRD_north ', productName: 'sample   north' }));
 
-    expect(result.metadata).toMatchObject({ productId: 'AFL_north', productName: 'afula north' });
+    expect(result.metadata).toMatchObject({ productId: 'PRD_north', productName: 'sample north' });
   });
 
   it('should accept a production date with a time zone offset', () => {
@@ -125,13 +136,13 @@ describe('task schemas', () => {
   it.each([
     ['minResolutionMeter', { minResolutionMeter: 0.001 }],
     ['maxAbsoluteAccuracyCEP90', { maxAbsoluteAccuracyCEP90: 1000 }],
-    ['maxAbsoluteAccuracySEP90', { maxAbsoluteAccuracySEP90: 251 }],
-    ['maxRelativeAccuracySEP90', { maxRelativeAccuracySEP90: 101 }],
+    ['maxAbsoluteAccuracySEP90', { maxAbsoluteAccuracySEP90: 1000 }],
+    ['maxRelativeAccuracySEP90', { maxRelativeAccuracySEP90: 1000 }],
     ['minResolutionMeter', { minResolutionMeter: 2, maxResolutionMeter: 1 }],
     ['imagingTimeBeginUTC', { imagingTimeBeginUTC: '2025-07-09T00:00:00.000Z' }],
     ['productName', { productName: 'a'.repeat(121) }],
     ['productBBox', { productBBox: '1,2,3,4' }],
-    ['productId', { productId: 'AFL north' }],
+    ['productId', { productId: 'PRD north' }],
     ['srsId', { srsId: '99999' }],
     ['srsId', { srsId: 'EPSG:4326' }],
   ])('should reject insert-record metadata with an invalid %s', (_field, changes) => {
@@ -139,7 +150,7 @@ describe('task schemas', () => {
   });
 
   it('should reject an insert-record task whose metadata has an unknown product type', () => {
-    const data = { modelId, tilesetFilename: 'tileset.json', metadata: { ...metadata, productType: 'ORTHOPHOTO' }, footprint, region: ['France'] };
+    const data = { modelId, tilesetFilename: 'tileset.json', metadata: { ...metadata, productType: 'ORTHOPHOTO' } };
 
     expect(insertRecordTaskSchema.safeParse(data).success).toBe(false);
   });
@@ -147,23 +158,23 @@ describe('task schemas', () => {
 
 describe('jobDataSchema', () => {
   it('should accept the modelId, productId and productName', () => {
-    expect(jobDataSchema.safeParse({ modelId, productId: 'AFL', productName: 'afula' }).success).toBe(true);
+    expect(jobDataSchema.safeParse({ modelId, productId: 'PRD', productName: 'sample' }).success).toBe(true);
   });
 
   it('should trim the product id and collapse repeated whitespace in the product name, like the ingestion', () => {
-    expect(jobDataSchema.parse({ modelId, productId: ' AFL_north ', productName: '    aaa    ffgf dsv  dsv      r    ' })).toMatchObject({
-      productId: 'AFL_north',
+    expect(jobDataSchema.parse({ modelId, productId: ' PRD_north ', productName: '    aaa    ffgf dsv  dsv      r    ' })).toMatchObject({
+      productId: 'PRD_north',
       productName: 'aaa ffgf dsv dsv r',
     });
   });
 
   it.each([
-    { productId: '   ', productName: 'afula' },
-    { productId: 'AFL north', productName: 'afula' },
-    { productId: '1AFL', productName: 'afula' },
-    { productId: 'AFL-north', productName: 'afula' },
-    { productId: `A${'a'.repeat(37)}`, productName: 'afula' },
-    { productId: 'AFL', productName: 'a'.repeat(121) },
+    { productId: '   ', productName: 'sample' },
+    { productId: 'PRD north', productName: 'sample' },
+    { productId: '1PRD', productName: 'sample' },
+    { productId: 'PRD-north', productName: 'sample' },
+    { productId: `A${'a'.repeat(37)}`, productName: 'sample' },
+    { productId: 'PRD', productName: 'a'.repeat(121) },
   ])('should reject %o', (changes) => {
     expect(jobDataSchema.safeParse({ modelId, ...changes }).success).toBe(false);
   });

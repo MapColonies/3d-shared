@@ -1,11 +1,30 @@
 import { z } from 'zod';
-import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
 import { STORAGE_PROVIDERS } from '../../constants/jobnik';
-import { geometrySchema } from '../core/geo.schema';
-import { modelIdSchema, productIdSchema, productNameSchema, relativePathSchema, srsIdSchema } from './common.schema';
-
-const range = ({ min, max }: { min: number; max: number }): z.ZodNumber => z.number().min(min).max(max);
+import {
+  footprintSchema,
+  imagingTimeBeginUTCSchema,
+  imagingTimeEndUTCSchema,
+  maxAbsoluteAccuracyCEP90Schema,
+  maxAbsoluteAccuracyLEP90Schema,
+  maxAbsoluteAccuracySEP90Schema,
+  maxRelativeAccuracyCEP90Schema,
+  maxRelativeAccuracyLEP90Schema,
+  maxRelativeAccuracySEP90Schema,
+  maxResolutionMeterSchema,
+  minResolutionMeterSchema,
+  producerNameSchema,
+  productIdSchema,
+  productionDateSchema,
+  productionSystemSchema,
+  productionSystemVersionSchema,
+  productNameSchema,
+  refineRecordRanges,
+  sensorsSchema,
+  srsIdSchema,
+  srsNameSchema,
+} from '../catalog/fields.schema';
+import { ingestion3DPayloadSchema } from '../ingestion/payloads.schema';
+import { modelIdSchema, relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({
   modelId: modelIdSchema,
@@ -36,54 +55,39 @@ export const insertPartsTaskSchema = z.object({
   metadataShapefilePath: relativePathSchema,
 });
 
-export const recordMetadataSchema = z
-  .object({
+export const jobRecordMetadataSchema = ingestion3DPayloadSchema
+  .omit({ modelPath: true, productShapefilePath: true, metadataShapefilePath: true })
+  .extend({
     productId: productIdSchema,
     productName: productNameSchema,
-    productType: z.enum(LAYER_3D_PRODUCT_TYPE_LIST as [string, ...string[]]),
-    productSubType: z.string().optional(),
-    description: z.string().optional(),
-    keywords: z.string().optional(),
-    classification: z.string().trim().regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern)),
+    imagingTimeBeginUTC: imagingTimeBeginUTCSchema,
+    imagingTimeEndUTC: imagingTimeEndUTCSchema,
+    minResolutionMeter: minResolutionMeterSchema,
+    maxResolutionMeter: maxResolutionMeterSchema,
+    maxAbsoluteAccuracyCEP90: maxAbsoluteAccuracyCEP90Schema,
+    maxAbsoluteAccuracyLEP90: maxAbsoluteAccuracyLEP90Schema,
+    maxAbsoluteAccuracySEP90: maxAbsoluteAccuracySEP90Schema,
+    maxRelativeAccuracyCEP90: maxRelativeAccuracyCEP90Schema,
+    maxRelativeAccuracyLEP90: maxRelativeAccuracyLEP90Schema,
+    maxRelativeAccuracySEP90: maxRelativeAccuracySEP90Schema,
+    sensors: sensorsSchema,
+    footprint: footprintSchema,
     srsId: srsIdSchema,
-    srsName: z.string().trim().min(1),
-    producerName: z.string().trim().min(1),
-    productionSystem: z.string().trim().min(1),
-    productionSystemVersion: z.string().trim().min(1),
-    productionDate: z.string().datetime({ offset: true }),
-    imagingTimeBeginUTC: z.coerce.date(),
-    imagingTimeEndUTC: z.coerce.date(),
-    minResolutionMeter: range(INGESTION_VALIDATIONS.resolutionMeter),
-    maxResolutionMeter: range(INGESTION_VALIDATIONS.resolutionMeter),
-    maxAbsoluteAccuracyCEP90: range(INGESTION_VALIDATIONS.accuracy),
-    maxAbsoluteAccuracyLEP90: range(INGESTION_VALIDATIONS.accuracy),
-    maxAbsoluteAccuracySEP90: range(INGESTION_VALIDATIONS.absoluteAccuracySep90).optional(),
-    maxRelativeAccuracyCEP90: range(INGESTION_VALIDATIONS.accuracy).optional(),
-    maxRelativeAccuracyLEP90: range(INGESTION_VALIDATIONS.accuracy).optional(),
-    maxRelativeAccuracySEP90: range(INGESTION_VALIDATIONS.relativeAccuracySep90).optional(),
-    sensors: z.array(z.string().trim().min(1)).min(INGESTION_VALIDATIONS.sensors.minItems),
+    srsName: srsNameSchema,
+    productionSystem: productionSystemSchema,
+    productionSystemVersion: productionSystemVersionSchema,
+    productionDate: productionDateSchema,
+    producerName: producerNameSchema,
   })
   .strict()
-  .refine((metadata) => metadata.minResolutionMeter <= metadata.maxResolutionMeter, {
-    path: ['minResolutionMeter'],
-    message: 'must not be greater than maxResolutionMeter',
-  })
-  .refine((metadata) => metadata.imagingTimeBeginUTC <= metadata.imagingTimeEndUTC, {
-    path: ['imagingTimeBeginUTC'],
-    message: 'must not be later than imagingTimeEndUTC',
-  });
+  .superRefine(refineRecordRanges);
 
 export const insertRecordTaskSchema = z.object({
   modelId: modelIdSchema,
   tilesetFilename: z.string().trim().min(1),
-  metadata: recordMetadataSchema,
-  footprint: geometrySchema,
-  region: z.array(z.string().trim().min(1)).min(INGESTION_VALIDATIONS.region.minItems),
+  metadata: jobRecordMetadataSchema,
 });
 
 export const modelTaskSchema = z.object({
   modelId: modelIdSchema,
 });
-
-export const deletePartsTaskSchema = modelTaskSchema;
-export const deleteRecordTaskSchema = modelTaskSchema;
