@@ -180,17 +180,17 @@ components:
       maxLength: 20
       description: Version of the production system
       example: "7.8"
-    productionDate:
-      type: string
-      format: date-time
-      description: Production date of the product
-      example: 2025-03-01T00:00:00.000Z
     maxAbsoluteAccuracyCEP90:
       type: number
       minimum: 0
       maximum: 999
       description: Maximum absolute CEP90 horizontal accuracy
       example: 3
+    productionDate:
+      type: string
+      format: date-time
+      description: Production date of the product, the latest production date of its parts
+      example: 2025-03-01T00:00:00.000Z
     imagingTimeBeginUTC:
       type: string
       format: date-time
@@ -348,10 +348,10 @@ components:
           $ref: "#/components/schemas/productionSystem"
         productionSystemVersion:
           $ref: "#/components/schemas/productionSystemVersion"
-        productionDate:
-          $ref: "#/components/schemas/productionDate"
         maxAbsoluteAccuracyCEP90:
           $ref: "#/components/schemas/maxAbsoluteAccuracyCEP90"
+        productionDate:
+          $ref: "#/components/schemas/productionDate"
         imagingTimeBeginUTC:
           $ref: "#/components/schemas/imagingTimeBeginUTC"
         imagingTimeEndUTC:
@@ -396,8 +396,8 @@ components:
         - productId
         - productionSystem
         - productionSystemVersion
-        - productionDate
         - maxAbsoluteAccuracyCEP90
+        - productionDate
         - imagingTimeBeginUTC
         - imagingTimeEndUTC
         - minResolutionMeter

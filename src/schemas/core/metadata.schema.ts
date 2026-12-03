@@ -160,7 +160,7 @@ export const productionSystemVersionSchema = textSchema
   .openapi('productionSystemVersion', { example: '7.8' });
 
 export const productionDateSchema = dateTimeSchema
-  .describe('Production date of the product')
+  .describe('Production date of the product, the latest production date of its parts')
   .openapi('productionDate', { example: '2025-03-01T00:00:00.000Z' });
 
 export const keywordsSchema = z.string().nullish().describe('Keywords of the product').openapi('keywords', { example: 'sample, city' });
@@ -240,11 +240,11 @@ export const shapeMetadataProductFields = {
   productId: productIdSchema,
   productionSystem: productionSystemSchema,
   productionSystemVersion: productionSystemVersionSchema,
-  productionDate: productionDateSchema,
   maxAbsoluteAccuracyCEP90: maxAbsoluteAccuracyCEP90Schema,
 };
 
 export const partsSummaryFields = {
+  productionDate: productionDateSchema,
   imagingTimeBeginUTC: imagingTimeBeginUTCSchema,
   imagingTimeEndUTC: imagingTimeEndUTCSchema,
   minResolutionMeter: minResolutionMeterSchema,
