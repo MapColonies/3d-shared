@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ingestion3DPayloadSchema } from '../../src/schemas/ingestion/payload.schema';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../src/constants/core';
-import { CLASSIFICATIONS } from '../../src/constants/ingestion';
 
 const validPayload = {
   modelPath: '\\\\share\\models\\sample\\data\\tileset.json',
@@ -103,16 +102,17 @@ describe('ingestion3DPayloadSchema', () => {
     expect(ingestion3DPayloadSchema.parse({ ...validPayload, region: [' France ', 'USA'] }).region).toEqual(['France', 'USA']);
   });
 
-  it.each(CLASSIFICATIONS)('should accept the classification %s', (classification) => {
-    expect(ingestion3DPayloadSchema.parse({ ...validPayload, classification }).classification).toBe(classification);
+  it.each([
+    { classification: '4', expected: '4' },
+    { classification: 'Unclassified', expected: 'Unclassified' },
+    { classification: ' סודי ', expected: 'סודי' },
+  ])('should accept the classification code $classification', ({ classification, expected }) => {
+    expect(ingestion3DPayloadSchema.parse({ ...validPayload, classification }).classification).toBe(expected);
   });
 
-  it.each([{ classification: '' }, { classification: 'unclassified' }, { classification: '4' }, { classification: 4 }])(
-    'should reject the classification %o',
-    (override) => {
-      expect(issuePaths({ ...validPayload, ...override })).toEqual(['classification']);
-    }
-  );
+  it.each([{ classification: '' }, { classification: '  ' }, { classification: 4 }])('should reject the classification %o', (override) => {
+    expect(issuePaths({ ...validPayload, ...override })).toEqual(['classification']);
+  });
 
   it.each([
     { productSubType: 'mesh' },

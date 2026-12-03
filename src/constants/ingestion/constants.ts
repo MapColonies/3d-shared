@@ -27,8 +27,6 @@ export const INGESTION_VALIDATIONS = {
   },
 } as const;
 
-export const CLASSIFICATIONS = ['Unclassified', 'Restricted', 'Confidential', 'Secret'] as const;
-
 export const VALIDATION_MESSAGES = {
   mandatory: 'is mandatory',
   text: 'must be text',

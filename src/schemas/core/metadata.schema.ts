@@ -2,7 +2,7 @@ import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { RecordStatus, RecordType } from '@map-colonies/types';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
-import { CLASSIFICATIONS, INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
+import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
 import { isEpsgCode } from '../../utils/epsg';
 import { simplifyProductName } from '../../utils/productName';
 import { geometrySchema } from './geo.schema';
@@ -148,9 +148,8 @@ export const regionSchema = listSchema(INGESTION_VALIDATIONS.region.minItems)
   .describe('Regions included in the product')
   .openapi('region', { example: ['France'] });
 
-export const classificationSchema = z
-  .enum(CLASSIFICATIONS)
-  .describe('Classification of the product')
+export const classificationSchema = textSchema
+  .describe('Classification code of the product, one of the lookup-tables classification values')
   .openapi('classification', { example: 'Unclassified' });
 
 export const productionSystemSchema = textSchema.describe('Production system').openapi('productionSystem', { example: 'Photomesh' });

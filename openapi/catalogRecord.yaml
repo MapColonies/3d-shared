@@ -21,7 +21,6 @@ components:
         - QuantizedMeshDTMBest
         - QuantizedMeshDSMBest
         - 3DPointCloud
-        - 3DPointCloudBest
       description: Type of 3D product
       example: 3DPhotoRealistic
     productSubType:
@@ -41,12 +40,9 @@ components:
       example: sample, city
     classification:
       type: string
-      enum:
-        - Unclassified
-        - Restricted
-        - Confidential
-        - Secret
-      description: Classification of the product
+      minLength: 1
+      description: Classification code of the product, one of the lookup-tables
+        classification values
       example: Unclassified
     region:
       type: array

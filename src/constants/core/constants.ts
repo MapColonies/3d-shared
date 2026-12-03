@@ -2,7 +2,7 @@
 import { ProductType } from '@map-colonies/types';
 import { pickEnum } from '../../utils/typeUtils';
 
-const Layer3DProductTypesFromTypes = pickEnum(ProductType, [
+export const Layer3DProductTypes = pickEnum(ProductType, [
   'PHOTO_REALISTIC',
   'PHOTO_REALISTIC_BEST',
   'SEMANTIC',
@@ -11,11 +11,6 @@ const Layer3DProductTypesFromTypes = pickEnum(ProductType, [
   'QUANTIZED_MESH_DSM_BEST',
   'POINT_CLOUD',
 ] as const);
-
-export const Layer3DProductTypes = {
-  ...Layer3DProductTypesFromTypes,
-  POINT_CLOUD_BEST: '3DPointCloudBest',
-} as const;
 
 export type Layer3DProductTypes = (typeof Layer3DProductTypes)[keyof typeof Layer3DProductTypes];
 

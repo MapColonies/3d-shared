@@ -78,8 +78,8 @@ describe('jobRecordMetadataSchema', () => {
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
   });
 
-  it('should reject a classification outside the list', () => {
-    expect(jobRecordMetadataSchema.safeParse({ ...metadata, classification: '5' }).success).toBe(false);
+  it('should reject an empty classification', () => {
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, classification: ' ' }).success).toBe(false);
   });
 
   it('should accept keywords', () => {
