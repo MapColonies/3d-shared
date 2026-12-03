@@ -1,9 +1,8 @@
 import { z } from 'zod';
-import { productIdSchema, productNameSchema } from '../core/metadata.schema';
-import { modelIdSchema } from './common.schema';
+import { productIdSchema, productNameSchema, recordIdSchema } from '../core/metadata.schema';
 
 export const jobDataSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
   productId: productIdSchema,
   productName: productNameSchema,
 });

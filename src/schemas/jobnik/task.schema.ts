@@ -1,10 +1,10 @@
 import { z } from 'zod';
 import { STORAGE_PROVIDERS } from '../../constants/jobnik';
-import { refineRecordRanges, jobRecordMetadataFields } from '../core/metadata.schema';
-import { modelIdSchema, relativePathSchema } from './common.schema';
+import { jobRecordMetadataFields, recordIdSchema, refineRecordRanges } from '../core/metadata.schema';
+import { relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
@@ -15,7 +15,7 @@ export const extract3tzTaskSchema = z.object({
 
 export const planUploadTaskSchema = z.object({
   sourceDir: relativePathSchema,
-  s3KeyPrefix: modelIdSchema,
+  s3KeyPrefix: recordIdSchema,
 });
 
 export const uploadFilesTaskSchema = planUploadTaskSchema.extend({
@@ -28,18 +28,18 @@ export const deleteFilesTaskSchema = z.object({
 });
 
 export const insertPartsTaskSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
 export const jobRecordMetadataSchema = z.object(jobRecordMetadataFields).strict().superRefine(refineRecordRanges);
 
 export const insertRecordTaskSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
   tilesetFilename: z.string().trim().min(1),
   metadata: jobRecordMetadataSchema,
 });
 
 export const modelTaskSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
 });
