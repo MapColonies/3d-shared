@@ -1,2 +1,2 @@
-export * from './catalog';
-export * from './record';
+export * from './catalog.type';
+export * from './record.type';

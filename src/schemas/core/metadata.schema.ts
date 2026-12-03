@@ -2,11 +2,10 @@ import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { RecordStatus, RecordType } from '@map-colonies/types';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
-import { VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion/messages';
+import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
 import { isEpsgCode } from '../../utils/epsg';
 import { simplifyProductName } from '../../utils/productName';
-import { geometrySchema } from '../core/geo.schema';
+import { geometrySchema } from './geo.schema';
 
 extendZodWithOpenApi(z);
 
@@ -19,7 +18,7 @@ const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName
 const range = ({ min, max }: { min: number; max: number }): z.ZodNumber =>
   z.number().finite(MESSAGES.number).min(min, `must be between ${min} and ${max}`).max(max, `must be between ${min} and ${max}`);
 
-const dateTimeSchema = z.string().datetime({ offset: true });
+const dateTimeSchema = z.string().datetime({ offset: true, message: MESSAGES.date });
 
 const textSchema = z.string().trim().min(1, MESSAGES.mandatory);
 
@@ -49,6 +48,9 @@ export const refineRecordRanges = (record: RecordRanges, ctx: z.RefinementCtx): 
   }
   if (new Date(record.imagingTimeBeginUTC) > new Date(record.imagingTimeEndUTC)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeBeginUTC'], message: 'must not be later than imagingTimeEndUTC' });
+  }
+  if (new Date(record.imagingTimeEndUTC) > new Date()) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeEndUTC'], message: 'must not be in the future' });
   }
 };
 
@@ -209,3 +211,91 @@ export const linksSchema = z
 export const insertDateSchema = dateTimeSchema
   .describe('Date (UTC) the record was added to the catalog')
   .openapi('insertDate', { example: '2025-03-02T00:00:00.000Z' });
+
+export const partIdSchema = z.number().int(MESSAGES.integer).nonnegative(MESSAGES.integer).describe('Id of the part inside the product');
+
+export const citiesSchema = listSchema(1).optional().describe('Cities covered by the part');
+
+export const inliersAmtSchema = z.number().finite(MESSAGES.number).optional().describe('Amount of inliers of the part accuracy measurement');
+
+export const accAlgSchema = textSchema.optional().describe('Algorithm of the part accuracy measurement');
+
+export const meanSchema = z.number().finite(MESSAGES.number).optional().describe('Mean of the part accuracy measurement');
+
+export const stdSchema = z.number().finite(MESSAGES.number).optional().describe('Standard deviation of the part accuracy measurement');
+
+export const payloadFields = {
+  productType: productTypeSchema,
+  productSubType: productSubTypeSchema,
+  description: descriptionSchema,
+  keywords: keywordsSchema,
+  classification: classificationSchema,
+  region: regionSchema,
+};
+
+export const productShapefileFields = {
+  footprint: footprintSchema,
+};
+
+export const shapeMetadataProductFields = {
+  productId: productIdSchema,
+  productName: productNameSchema,
+  srsId: srsIdSchema,
+  srsName: srsNameSchema,
+  producerName: producerNameSchema,
+  productionSystem: productionSystemSchema,
+  productionSystemVersion: productionSystemVersionSchema,
+  productionDate: productionDateSchema,
+  maxAbsoluteAccuracyCEP90: maxAbsoluteAccuracyCEP90Schema,
+};
+
+export const partsSummaryFields = {
+  imagingTimeBeginUTC: imagingTimeBeginUTCSchema,
+  imagingTimeEndUTC: imagingTimeEndUTCSchema,
+  minResolutionMeter: minResolutionMeterSchema,
+  maxResolutionMeter: maxResolutionMeterSchema,
+  maxAbsoluteAccuracyLEP90: maxAbsoluteAccuracyLEP90Schema,
+  maxAbsoluteAccuracySEP90: maxAbsoluteAccuracySEP90Schema,
+  maxRelativeAccuracyCEP90: maxRelativeAccuracyCEP90Schema,
+  maxRelativeAccuracyLEP90: maxRelativeAccuracyLEP90Schema,
+  maxRelativeAccuracySEP90: maxRelativeAccuracySEP90Schema,
+  sensors: sensorsSchema,
+};
+
+export const partFields = {
+  partId: partIdSchema,
+  description: descriptionSchema,
+  countries: regionSchema,
+  cities: citiesSchema,
+  inliersAmt: inliersAmtSchema,
+  accAlg: accAlgSchema,
+  mean: meanSchema,
+  std: stdSchema,
+};
+
+export const catalogFields = {
+  id: recordIdSchema,
+  productVersion: productVersionSchema,
+  productStatus: productStatusSchema,
+  type: recordTypeSchema,
+  links: linksSchema.optional(),
+  insertDate: insertDateSchema,
+};
+
+export const shapeMetadataFields = {
+  ...shapeMetadataProductFields,
+  ...partsSummaryFields,
+  ...partFields,
+};
+
+export const jobRecordMetadataFields = {
+  ...payloadFields,
+  ...productShapefileFields,
+  ...shapeMetadataProductFields,
+  ...partsSummaryFields,
+};
+
+export const catalogRecordResponseFields = {
+  ...jobRecordMetadataFields,
+  ...catalogFields,
+};

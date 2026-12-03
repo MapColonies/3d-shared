@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { refineRecordRanges } from '../fields/fields.schema';
-import { catalogRecordResponseFields } from '../fields/groups.schema';
+import { refineRecordRanges, catalogRecordResponseFields } from '../core/metadata.schema';
 
 export const catalogRecordResponseSchema = z
   .object(catalogRecordResponseFields)

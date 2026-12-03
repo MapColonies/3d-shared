@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { JOB_TYPES, STAGE_TYPES } from '../../constants/jobnik';
-import type { jobDataSchema } from '../../schemas/jobnik/jobs.schema';
+import type { jobDataSchema } from '../../schemas/jobnik/job.schema';
 import type {
   deleteFilesTaskSchema,
   extract3tzTaskSchema,
@@ -11,7 +11,7 @@ import type {
   jobRecordMetadataSchema,
   uploadFilesTaskSchema,
   validateShapefilesTaskSchema,
-} from '../../schemas/jobnik/tasks.schema';
+} from '../../schemas/jobnik/task.schema';
 
 type Metadata = Record<string, unknown>;
 

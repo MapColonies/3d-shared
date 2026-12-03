@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { payloadFields } from '../fields/groups.schema';
+import { payloadFields } from '../core/metadata.schema';
 
 const filePathSchema = z.string().trim().min(1);
 

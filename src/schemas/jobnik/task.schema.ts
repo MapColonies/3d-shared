@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { STORAGE_PROVIDERS } from '../../constants/jobnik';
-import { refineRecordRanges } from '../fields/fields.schema';
-import { jobRecordMetadataFields } from '../fields/groups.schema';
+import { refineRecordRanges, jobRecordMetadataFields } from '../core/metadata.schema';
 import { modelIdSchema, relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({

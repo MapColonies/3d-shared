@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { ZodTypeAny } from 'zod';
 import { catalogRecordResponseSchema } from '../../src/schemas/catalog';
-import { catalogRecordResponseFields } from '../../src/schemas/fields';
+import { catalogRecordResponseFields } from '../../src/schemas/core';
 
 const exampleOf = (schema: ZodTypeAny): unknown => (schema._def as { openapi?: { metadata?: { example?: unknown } } }).openapi?.metadata?.example;
 

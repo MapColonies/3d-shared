@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { catalogRecordResponseSchema } from '../../src/schemas/catalog';
-import { productIdSchema } from '../../src/schemas/fields';
+import { productIdSchema } from '../../src/schemas/core';
 import { jobRecordMetadataSchema } from '../../src/schemas/jobnik';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 

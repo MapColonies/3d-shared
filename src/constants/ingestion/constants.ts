@@ -31,3 +31,46 @@ export const INGESTION_VALIDATIONS = {
     minItems: 1,
   },
 } as const;
+
+export const VALIDATION_MESSAGES = {
+  mandatory: 'is mandatory',
+  text: 'must be text',
+  number: 'must be a number',
+  integer: 'must be a non-negative integer',
+  date: 'must be a valid date',
+  list: 'must contain at least one value',
+  productId: 'must start with a letter and contain only letters, numbers and underscores',
+  srsId: 'must be a valid EPSG code',
+} as const;
+
+export const SHAPE_METADATA_COLUMNS = {
+  productId: { column: 'prodID', cell: 'text' },
+  productName: { column: 'prodName', cell: 'text' },
+  srsId: { column: 'srsId', cell: 'text' },
+  srsName: { column: 'srsName', cell: 'text' },
+  producerName: { column: 'producer', cell: 'text' },
+  productionSystem: { column: 'prodSys', cell: 'text' },
+  productionSystemVersion: { column: 'prodVer', cell: 'text' },
+  productionDate: { column: 'prodDate', cell: 'date' },
+  imagingTimeBeginUTC: { column: 'dateStart', cell: 'date' },
+  imagingTimeEndUTC: { column: 'dateEnd', cell: 'date' },
+  minResolutionMeter: { column: 'minResM', cell: 'number' },
+  maxResolutionMeter: { column: 'maxResM', cell: 'number' },
+  maxAbsoluteAccuracyCEP90: { column: 'absCep90', cell: 'number' },
+  maxAbsoluteAccuracyLEP90: { column: 'absLep90', cell: 'number' },
+  sensors: { column: 'sensors', cell: 'list' },
+  partId: { column: 'id', cell: 'number' },
+  countries: { column: 'countries', cell: 'list' },
+  maxAbsoluteAccuracySEP90: { column: 'absSep90', cell: 'number' },
+  maxRelativeAccuracyCEP90: { column: 'relCep90', cell: 'number' },
+  maxRelativeAccuracyLEP90: { column: 'relLep90', cell: 'number' },
+  maxRelativeAccuracySEP90: { column: 'relSep90', cell: 'number' },
+  description: { column: 'desc', cell: 'text' },
+  cities: { column: 'cities', cell: 'list' },
+  inliersAmt: { column: 'inliersAmt', cell: 'number' },
+  accAlg: { column: 'accAlg', cell: 'text' },
+  mean: { column: 'mean', cell: 'number' },
+  std: { column: 'std', cell: 'number' },
+} as const;
+
+export const SHAPE_METADATA_LIST_SEPARATOR = ',';

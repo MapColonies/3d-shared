@@ -1,2 +1,2 @@
-export * from './payloads.schema';
+export * from './payload.schema';
 export * from './shapeMetadata.schema';

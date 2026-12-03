@@ -1,2 +1,2 @@
-export * from './metadata';
-export * from './logContext';
+export * from './metadata.type';
+export * from './logContext.type';

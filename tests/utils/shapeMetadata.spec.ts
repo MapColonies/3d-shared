@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { extractShapeMetadataRow, extractShapeMetadataRows } from '../../src/utils/shapeMetadata';
-import { SHAPE_METADATA_FIELDS } from '../../src/constants/ingestion/shapeMetadata';
+import { SHAPE_METADATA_COLUMNS } from '../../src/constants/ingestion';
+import { shapeMetadataFields } from '../../src/schemas/core';
 
 const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   prodID: 'PRD',
@@ -50,13 +51,15 @@ const errorsOf = (properties: Record<string, unknown>): string[] => {
 
 const utcDay = (date: Date): Record<string, number> => ({ year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() });
 
-describe('SHAPE_METADATA_FIELDS', () => {
-  it('should map every field name to itself', () => {
-    expect(Object.entries(SHAPE_METADATA_FIELDS).filter(([key, value]) => key !== value)).toEqual([]);
+describe('SHAPE_METADATA_COLUMNS', () => {
+  it('should give every ShapeMetadata field exactly one column', () => {
+    expect(Object.keys(SHAPE_METADATA_COLUMNS).sort()).toEqual(Object.keys(shapeMetadataFields).sort());
   });
 
-  it('should include the part data fields', () => {
-    expect(Object.keys(SHAPE_METADATA_FIELDS)).toEqual(expect.arrayContaining(['id', 'countries', 'cities', 'inliersAmt', 'accAlg', 'mean', 'std']));
+  it('should not read the same column twice', () => {
+    const columns = Object.values(SHAPE_METADATA_COLUMNS).map(({ column }) => column);
+
+    expect(new Set(columns).size).toBe(columns.length);
   });
 });
 
@@ -91,8 +94,8 @@ describe('extractShapeMetadataRow', () => {
           productionSystem: 'sys',
           productionSystemVersion: '1',
           productionDate: '2025-07-10T00:00:00.000Z',
-          imagingTimeBeginUTC: new Date('2025-07-06T00:00:00.000Z'),
-          imagingTimeEndUTC: new Date('2025-07-08T00:00:00.000Z'),
+          imagingTimeBeginUTC: '2025-07-06T00:00:00.000Z',
+          imagingTimeEndUTC: '2025-07-08T00:00:00.000Z',
           minResolutionMeter: 0.5,
           maxResolutionMeter: 1,
           maxAbsoluteAccuracyCEP90: 2.5,

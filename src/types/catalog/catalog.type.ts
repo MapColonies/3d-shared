@@ -1,4 +1,4 @@
-import type { ILayer3DMetadata } from '../core/metadata';
+import type { ILayer3DMetadata } from '../core/metadata.type';
 
 export interface Record3D extends ILayer3DMetadata {
   links: string;
