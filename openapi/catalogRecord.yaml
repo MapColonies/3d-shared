@@ -9,7 +9,7 @@ components:
       type: string
       minLength: 1
       maxLength: 50
-      description: Name of product
+      description: Name of the product
       example: sample
     productType:
       type: string

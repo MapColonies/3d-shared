@@ -5,6 +5,9 @@ export const INGESTION_VALIDATIONS = {
   productName: {
     maxLength: 50,
   },
+  productionSystemVersion: {
+    maxLength: 20,
+  },
   resolutionMeter: {
     min: 0.01,
     max: 8000,
@@ -17,6 +20,9 @@ export const INGESTION_VALIDATIONS = {
     minItems: 1,
   },
   region: {
+    minItems: 1,
+  },
+  cities: {
     minItems: 1,
   },
 } as const;

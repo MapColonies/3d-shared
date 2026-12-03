@@ -9,10 +9,10 @@ import { geometrySchema } from './geo.schema';
 
 extendZodWithOpenApi(z);
 
-const PRODUCTION_SYSTEM_VERSION_MAX_LENGTH = 20;
 const FOOTPRINT_EXAMPLE_BBOX = { west: 10.28, south: 20.6, east: 10.31, north: 20.62 };
 const { west, south, east, north } = FOOTPRINT_EXAMPLE_BBOX;
 const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName;
+const { maxLength: PRODUCTION_SYSTEM_VERSION_MAX_LENGTH } = INGESTION_VALIDATIONS.productionSystemVersion;
 
 const range = ({ min, max }: { min: number; max: number }): z.ZodNumber =>
   z.number().finite(MESSAGES.number).min(min, `must be between ${min} and ${max}`).max(max, `must be between ${min} and ${max}`);
@@ -23,15 +23,6 @@ const textSchema = z.string().trim().min(1, MESSAGES.mandatory);
 
 const listSchema = (minItems: number): z.ZodArray<typeof textSchema> => z.array(textSchema).min(minItems, MESSAGES.list);
 
-const productIdRule = z.string().trim().regex(new RegExp(INGESTION_VALIDATIONS.productId.pattern), MESSAGES.productId);
-
-const productNameRule = z
-  .string()
-  .transform(simplifyProductName)
-  .pipe(z.string().min(1, MESSAGES.mandatory).max(PRODUCT_NAME_MAX_LENGTH, `must be at most ${PRODUCT_NAME_MAX_LENGTH} characters`));
-
-const srsIdRule = textSchema.refine(isEpsgCode, MESSAGES.srsId);
-
 interface RecordRanges {
   imagingTimeBeginUTC: string;
   imagingTimeEndUTC: string;
@@ -41,24 +32,29 @@ interface RecordRanges {
 
 export const refineRecordRanges = (record: RecordRanges, ctx: z.RefinementCtx): void => {
   if (record.minResolutionMeter > record.maxResolutionMeter) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['minResolutionMeter'], message: 'must not be greater than maxResolutionMeter' });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['minResolutionMeter'], message: 'must not be greater than the maximum resolution' });
   }
   if (new Date(record.imagingTimeBeginUTC) > new Date(record.imagingTimeEndUTC)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeBeginUTC'], message: 'must not be later than imagingTimeEndUTC' });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeBeginUTC'], message: 'must not be later than the imaging end date' });
   }
   if (new Date(record.imagingTimeEndUTC) > new Date()) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeEndUTC'], message: 'must not be in the future' });
   }
 };
 
-export const productIdSchema = productIdRule.describe('External id of the product').openapi('productId', { example: 'SAMPLE_3D' });
+export const productIdSchema = z
+  .string()
+  .trim()
+  .regex(new RegExp(INGESTION_VALIDATIONS.productId.pattern), MESSAGES.productId)
+  .describe('External id of the product')
+  .openapi('productId', { example: 'SAMPLE_3D' });
 
-export const productNameSchema = productNameRule.openapi('productName', {
-  example: 'sample',
-  minLength: 1,
-  maxLength: INGESTION_VALIDATIONS.productName.maxLength,
-  description: 'Name of product',
-});
+export const productNameSchema = z
+  .string()
+  .transform(simplifyProductName)
+  .pipe(z.string().min(1, MESSAGES.mandatory).max(PRODUCT_NAME_MAX_LENGTH, `must be at most ${PRODUCT_NAME_MAX_LENGTH} characters`))
+  .describe('Name of the product')
+  .openapi('productName', { example: 'sample', minLength: 1, maxLength: PRODUCT_NAME_MAX_LENGTH });
 
 export const productTypeSchema = z
   .enum(LAYER_3D_PRODUCT_TYPE_LIST as [string, ...string[]])
@@ -140,7 +136,10 @@ export const footprintSchema = geometrySchema.describe('Geographic demarcation o
   },
 });
 
-export const srsIdSchema = srsIdRule.describe('EPSG code of the reference system').openapi('srsId', { example: '4326' });
+export const srsIdSchema = textSchema
+  .refine(isEpsgCode, MESSAGES.srsId)
+  .describe('EPSG code of the reference system')
+  .openapi('srsId', { example: '4326' });
 
 export const srsNameSchema = textSchema.describe('Name of the reference system').openapi('srsName', { example: 'WGS84GEO' });
 
@@ -211,7 +210,7 @@ export const insertDateSchema = dateTimeSchema
 
 export const partIdSchema = z.number().int(MESSAGES.integer).nonnegative(MESSAGES.integer).describe('Id of the part inside the product');
 
-export const citiesSchema = listSchema(1).optional().describe('Cities covered by the part');
+export const citiesSchema = listSchema(INGESTION_VALIDATIONS.cities.minItems).optional().describe('Cities covered by the part');
 
 export const inliersAmtSchema = z.number().finite(MESSAGES.number).optional().describe('Amount of inliers of the part accuracy measurement');
 

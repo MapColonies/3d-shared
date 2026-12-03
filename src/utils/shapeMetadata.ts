@@ -8,7 +8,7 @@ const toColumn = (name: string | number): string =>
     : String(name);
 
 const toErrors = (prefix: string, issues: { path: (string | number)[]; message: string }[]): string[] =>
-  issues.map((issue) => `${prefix}: ${issue.path.map(toColumn).join('.')} ${issue.message.replace(/\w+/g, toColumn)}`);
+  issues.map((issue) => `${prefix}: ${issue.path.map(toColumn).join('.')} ${issue.message}`);
 
 export const extractShapeMetadataRow = (properties: Record<string, unknown>): ShapeMetadataResult<ShapeMetadataRow> => {
   const result = shapeMetadataRowSchema.safeParse(properties);

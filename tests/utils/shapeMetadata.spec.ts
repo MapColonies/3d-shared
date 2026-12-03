@@ -305,8 +305,8 @@ describe('extractShapeMetadataRow', () => {
 
   describe('min and max', () => {
     it.each([
-      ['minResM', { minResM: 3, maxResM: 1 }, 'must not be greater than maxResM'],
-      ['dateStart', { dateStart: { year: 2025, month: 8, day: 1 } }, 'must not be later than dateEnd'],
+      ['minResM', { minResM: 3, maxResM: 1 }, 'must not be greater than the maximum resolution'],
+      ['dateStart', { dateStart: { year: 2025, month: 8, day: 1 } }, 'must not be later than the imaging end date'],
     ])('should reject a row whose %s is greater than its maximum', (field, overrides, message) => {
       expect(errorsOf(row(overrides))).toEqual([`ShapeMetadata: ${field} ${message}`]);
     });

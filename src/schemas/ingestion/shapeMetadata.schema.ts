@@ -3,12 +3,10 @@ import { SHAPE_METADATA_COLUMNS, SHAPE_METADATA_LIST_SEPARATOR, VALIDATION_MESSA
 import { refineRecordRanges, shapeMetadataFields } from '../core/metadata.schema';
 
 type ShapeMetadataField = keyof typeof shapeMetadataFields;
-type ShapeMetadataColumnKey = keyof typeof SHAPE_METADATA_COLUMNS;
-type Cell = (typeof SHAPE_METADATA_COLUMNS)[ShapeMetadataColumnKey]['cell'];
+type Cell = (typeof SHAPE_METADATA_COLUMNS)[keyof typeof SHAPE_METADATA_COLUMNS]['cell'];
 type ShapeMetadataValues = z.output<z.ZodObject<typeof shapeMetadataFields>>;
 
 const columns: Record<ShapeMetadataField, { column: string; cell: Cell }> = SHAPE_METADATA_COLUMNS;
-const fields: Record<ShapeMetadataColumnKey, z.ZodTypeAny> = shapeMetadataFields;
 
 const errorMap =
   (message: string): z.ZodErrorMap =>
@@ -56,6 +54,6 @@ const columnSchema = (field: z.ZodTypeAny, cell: Cell): z.ZodTypeAny => {
 const entries = Object.entries(columns) as [ShapeMetadataField, { column: string; cell: Cell }][];
 
 export const shapeMetadataRowSchema = z
-  .object(Object.fromEntries(entries.map(([field, { column, cell }]) => [column, columnSchema(fields[field], cell)])))
+  .object(Object.fromEntries(entries.map(([field, { column, cell }]) => [column, columnSchema(shapeMetadataFields[field], cell)])))
   .transform((row) => Object.fromEntries(entries.map(([field, { column }]) => [field, row[column]])) as ShapeMetadataValues)
   .superRefine(refineRecordRanges);
