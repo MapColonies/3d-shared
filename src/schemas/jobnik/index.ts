@@ -1,4 +1,4 @@
-export { jobDataSchema } from './jobs.schema';
+export { jobDataSchema, partsSummarySchema, ingestionJobUserMetadataSchema } from './jobs.schema';
 export {
   validateShapefilesTaskSchema,
   extract3tzTaskSchema,
@@ -8,5 +8,6 @@ export {
   insertPartsTaskSchema,
   insertRecordTaskSchema,
   jobRecordMetadataSchema,
-  modelTaskSchema,
+  recordTaskSchema,
+  deletePartsTaskSchema,
 } from './tasks.schema';

@@ -1,9 +1,42 @@
 import { z } from 'zod';
 import { productIdSchema, productNameSchema } from '../core/product.schema';
-import { modelIdSchema } from './common.schema';
+import {
+  imagingTimeBeginUTCSchema,
+  imagingTimeEndUTCSchema,
+  maxAbsoluteAccuracyLEP90Schema,
+  maxAbsoluteAccuracySEP90Schema,
+  maxRelativeAccuracyCEP90Schema,
+  maxRelativeAccuracyLEP90Schema,
+  maxRelativeAccuracySEP90Schema,
+  maxResolutionMeterSchema,
+  minResolutionMeterSchema,
+  recordIdSchema,
+  regionSchema,
+  sensorsSchema,
+} from '../catalog/fields.schema';
 
 export const jobDataSchema = z.object({
-  modelId: modelIdSchema,
+  recordId: recordIdSchema,
   productId: productIdSchema,
   productName: productNameSchema,
+});
+
+export const partsSummarySchema = z
+  .object({
+    imagingTimeBeginUTC: imagingTimeBeginUTCSchema,
+    imagingTimeEndUTC: imagingTimeEndUTCSchema,
+    minResolutionMeter: minResolutionMeterSchema,
+    maxResolutionMeter: maxResolutionMeterSchema,
+    maxAbsoluteAccuracyLEP90: maxAbsoluteAccuracyLEP90Schema,
+    maxAbsoluteAccuracySEP90: maxAbsoluteAccuracySEP90Schema,
+    maxRelativeAccuracyCEP90: maxRelativeAccuracyCEP90Schema,
+    maxRelativeAccuracyLEP90: maxRelativeAccuracyLEP90Schema,
+    maxRelativeAccuracySEP90: maxRelativeAccuracySEP90Schema,
+    sensors: sensorsSchema,
+    countries: regionSchema,
+  })
+  .strict();
+
+export const ingestionJobUserMetadataSchema = z.object({
+  partsSummary: partsSummarySchema.optional(),
 });

@@ -18,16 +18,18 @@ import {
   productionSystemSchema,
   productionSystemVersionSchema,
   productNameSchema,
+  productVersionSchema,
+  recordIdSchema,
   refineRecordRanges,
   sensorsSchema,
   srsIdSchema,
   srsNameSchema,
 } from '../catalog/fields.schema';
 import { ingestion3DPayloadSchema } from '../ingestion/payloads.schema';
-import { modelIdSchema, relativePathSchema } from './common.schema';
+import { relativePathSchema } from './common.schema';
 
 export const validateShapefilesTaskSchema = z.object({
-  modelId: modelIdSchema,
+  recordId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
@@ -38,7 +40,7 @@ export const extract3tzTaskSchema = z.object({
 
 export const planUploadTaskSchema = z.object({
   sourceDir: relativePathSchema,
-  s3KeyPrefix: modelIdSchema,
+  s3KeyPrefix: recordIdSchema,
 });
 
 export const uploadFilesTaskSchema = planUploadTaskSchema.extend({
@@ -50,10 +52,16 @@ export const deleteFilesTaskSchema = z.object({
   paths: z.array(relativePathSchema).min(1),
 });
 
-export const insertPartsTaskSchema = z.object({
-  modelId: modelIdSchema,
+export const partsKeySchema = z.object({
+  productId: productIdSchema,
+  productVersion: productVersionSchema,
+});
+
+export const insertPartsTaskSchema = partsKeySchema.extend({
   metadataShapefilePath: relativePathSchema,
 });
+
+export const deletePartsTaskSchema = partsKeySchema;
 
 export const jobRecordMetadataSchema = ingestion3DPayloadSchema
   .omit({ modelPath: true, productShapefilePath: true, metadataShapefilePath: true })
@@ -83,11 +91,11 @@ export const jobRecordMetadataSchema = ingestion3DPayloadSchema
   .superRefine(refineRecordRanges);
 
 export const insertRecordTaskSchema = z.object({
-  modelId: modelIdSchema,
+  recordId: recordIdSchema,
   tilesetFilename: z.string().trim().min(1),
   metadata: jobRecordMetadataSchema,
 });
 
-export const modelTaskSchema = z.object({
-  modelId: modelIdSchema,
+export const recordTaskSchema = z.object({
+  recordId: recordIdSchema,
 });
