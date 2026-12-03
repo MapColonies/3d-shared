@@ -3,10 +3,7 @@ export const INGESTION_VALIDATIONS = {
     pattern: '^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$',
   },
   productName: {
-    maxLength: 120,
-  },
-  classification: {
-    pattern: '^[a-zA-Z0-9]+$',
+    maxLength: 50,
   },
   resolutionMeter: {
     min: 0.01,
@@ -16,14 +13,6 @@ export const INGESTION_VALIDATIONS = {
     min: 0,
     max: 999,
   },
-  absoluteAccuracySep90: {
-    min: 0,
-    max: 250,
-  },
-  relativeAccuracySep90: {
-    min: 0,
-    max: 100,
-  },
   sensors: {
     minItems: 1,
   },
@@ -31,6 +20,8 @@ export const INGESTION_VALIDATIONS = {
     minItems: 1,
   },
 } as const;
+
+export const CLASSIFICATIONS = ['Unclassified', 'Restricted', 'Confidential', 'Secret'] as const;
 
 export const VALIDATION_MESSAGES = {
   mandatory: 'is mandatory',
@@ -46,8 +37,6 @@ export const VALIDATION_MESSAGES = {
 export const SHAPE_METADATA_COLUMNS = {
   productId: { column: 'prodID', cell: 'text' },
   productName: { column: 'prodName', cell: 'text' },
-  srsId: { column: 'srsId', cell: 'text' },
-  srsName: { column: 'srsName', cell: 'text' },
   producerName: { column: 'producer', cell: 'text' },
   productionSystem: { column: 'prodSys', cell: 'text' },
   productionSystemVersion: { column: 'prodVer', cell: 'text' },
@@ -65,7 +54,6 @@ export const SHAPE_METADATA_COLUMNS = {
   maxRelativeAccuracyCEP90: { column: 'relCep90', cell: 'number' },
   maxRelativeAccuracyLEP90: { column: 'relLep90', cell: 'number' },
   maxRelativeAccuracySEP90: { column: 'relSep90', cell: 'number' },
-  description: { column: 'desc', cell: 'text' },
   cities: { column: 'cities', cell: 'list' },
   inliersAmt: { column: 'inliersAmt', cell: 'number' },
   accAlg: { column: 'accAlg', cell: 'text' },

@@ -33,7 +33,7 @@ const metadata = {
   srsId: '4326',
   srsName: 'WGS84GEO',
   region: ['France'],
-  classification: '5',
+  classification: 'Unclassified',
   productionSystem: 'sys',
   productionSystemVersion: '1.0',
   productionDate: '2025-03-01T00:00:00.000Z',
@@ -59,14 +59,14 @@ describe('jobRecordMetadataSchema', () => {
   it.each([
     ['minResolutionMeter', 0.001],
     ['maxAbsoluteAccuracyCEP90', 1000],
-    ['maxAbsoluteAccuracySEP90', 251],
-    ['maxRelativeAccuracySEP90', 101],
+    ['maxAbsoluteAccuracySEP90', 1000],
+    ['maxRelativeAccuracySEP90', 1000],
   ])('should reject %s out of range', (field, value) => {
     expect(jobRecordMetadataSchema.safeParse({ ...metadata, [field]: value }).success).toBe(false);
   });
 
-  it('should accept the SEP90 accuracies up to the ShapeMetadata limits', () => {
-    expect(jobRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 250, maxRelativeAccuracySEP90: 100 }).success).toBe(true);
+  it('should accept the SEP90 accuracies up to 999', () => {
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 999, maxRelativeAccuracySEP90: 999 }).success).toBe(true);
   });
 
   it.each([
@@ -78,8 +78,8 @@ describe('jobRecordMetadataSchema', () => {
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
   });
 
-  it('should trim the classification', () => {
-    expect(jobRecordMetadataSchema.parse({ ...metadata, classification: ' 5 ' }).classification).toBe('5');
+  it('should reject a classification outside the list', () => {
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, classification: '5' }).success).toBe(false);
   });
 
   it('should accept keywords', () => {

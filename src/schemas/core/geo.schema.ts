@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-const coordinate = z.union([z.tuple([z.number(), z.number()]), z.tuple([z.number(), z.number(), z.number()])]);
+const LONGITUDE_LIMIT = 180;
+const LATITUDE_LIMIT = 90;
+
+const longitude = z.number().min(-LONGITUDE_LIMIT).max(LONGITUDE_LIMIT);
+const latitude = z.number().min(-LATITUDE_LIMIT).max(LATITUDE_LIMIT);
+
+const coordinate = z.union([z.tuple([longitude, latitude]), z.tuple([longitude, latitude, z.number()])]);
 
 const MIN_RING_POSITIONS = 4;
 

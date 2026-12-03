@@ -2,7 +2,7 @@ import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { RecordStatus, RecordType } from '@map-colonies/types';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
-import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
+import { CLASSIFICATIONS, INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
 import { isEpsgCode } from '../../utils/epsg';
 import { simplifyProductName } from '../../utils/productName';
 import { geometrySchema } from './geo.schema';
@@ -10,7 +10,6 @@ import { geometrySchema } from './geo.schema';
 extendZodWithOpenApi(z);
 
 const PRODUCTION_SYSTEM_VERSION_MAX_LENGTH = 20;
-const DESCRIPTION_MAX_LENGTH = 500;
 const FOOTPRINT_EXAMPLE_BBOX = { west: 10.28, south: 20.6, east: 10.31, north: 20.62 };
 const { west, south, east, north } = FOOTPRINT_EXAMPLE_BBOX;
 const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName;
@@ -32,8 +31,6 @@ const productNameRule = z
   .pipe(z.string().min(1, MESSAGES.mandatory).max(PRODUCT_NAME_MAX_LENGTH, `must be at most ${PRODUCT_NAME_MAX_LENGTH} characters`));
 
 const srsIdRule = textSchema.refine(isEpsgCode, MESSAGES.srsId);
-
-const classificationRule = z.string().trim().regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern));
 
 interface RecordRanges {
   imagingTimeBeginUTC: string;
@@ -76,7 +73,6 @@ export const productSubTypeSchema = z
 
 export const descriptionSchema = z
   .string()
-  .max(DESCRIPTION_MAX_LENGTH)
   .nullish()
   .describe('Description and comments')
   .openapi('description', { example: 'Sample city center model' });
@@ -105,7 +101,7 @@ export const maxAbsoluteAccuracyLEP90Schema = range(INGESTION_VALIDATIONS.accura
   .describe('Maximum absolute LEP90 vertical accuracy')
   .openapi('maxAbsoluteAccuracyLEP90', { example: 4 });
 
-export const maxAbsoluteAccuracySEP90Schema = range(INGESTION_VALIDATIONS.absoluteAccuracySep90)
+export const maxAbsoluteAccuracySEP90Schema = range(INGESTION_VALIDATIONS.accuracy)
   .nullish()
   .describe('Maximum absolute SEP90 spherical accuracy')
   .openapi('maxAbsoluteAccuracySEP90', { example: 5 });
@@ -120,7 +116,7 @@ export const maxRelativeAccuracyLEP90Schema = range(INGESTION_VALIDATIONS.accura
   .describe('Maximum relative LEP90 vertical accuracy')
   .openapi('maxRelativeAccuracyLEP90', { example: 1.5 });
 
-export const maxRelativeAccuracySEP90Schema = range(INGESTION_VALIDATIONS.relativeAccuracySep90)
+export const maxRelativeAccuracySEP90Schema = range(INGESTION_VALIDATIONS.accuracy)
   .nullish()
   .describe('Maximum relative SEP90 spherical accuracy')
   .openapi('maxRelativeAccuracySEP90', { example: 2 });
@@ -153,7 +149,8 @@ export const regionSchema = listSchema(INGESTION_VALIDATIONS.region.minItems)
   .describe('Regions included in the product')
   .openapi('region', { example: ['France'] });
 
-export const classificationSchema = classificationRule
+export const classificationSchema = z
+  .enum(CLASSIFICATIONS)
   .describe('Classification of the product')
   .openapi('classification', { example: 'Unclassified' });
 
@@ -225,12 +222,16 @@ export const meanSchema = z.number().finite(MESSAGES.number).optional().describe
 export const stdSchema = z.number().finite(MESSAGES.number).optional().describe('Standard deviation of the part accuracy measurement');
 
 export const payloadFields = {
+  productName: productNameSchema,
   productType: productTypeSchema,
   productSubType: productSubTypeSchema,
   description: descriptionSchema,
   keywords: keywordsSchema,
   classification: classificationSchema,
   region: regionSchema,
+  srsId: srsIdSchema,
+  srsName: srsNameSchema,
+  producerName: producerNameSchema,
 };
 
 export const productShapefileFields = {
@@ -239,10 +240,6 @@ export const productShapefileFields = {
 
 export const shapeMetadataProductFields = {
   productId: productIdSchema,
-  productName: productNameSchema,
-  srsId: srsIdSchema,
-  srsName: srsNameSchema,
-  producerName: producerNameSchema,
   productionSystem: productionSystemSchema,
   productionSystemVersion: productionSystemVersionSchema,
   productionDate: productionDateSchema,
@@ -264,7 +261,8 @@ export const partsSummaryFields = {
 
 export const partFields = {
   partId: partIdSchema,
-  description: descriptionSchema,
+  productName: productNameSchema,
+  producerName: producerNameSchema,
   countries: regionSchema,
   cities: citiesSchema,
   inliersAmt: inliersAmtSchema,

@@ -5,6 +5,12 @@ info:
 paths: {}
 components:
   schemas:
+    productName:
+      type: string
+      minLength: 1
+      maxLength: 50
+      description: Name of product
+      example: sample
     productType:
       type: string
       enum:
@@ -15,6 +21,7 @@ components:
         - QuantizedMeshDTMBest
         - QuantizedMeshDSMBest
         - 3DPointCloud
+        - 3DPointCloudBest
       description: Type of 3D product
       example: 3DPhotoRealistic
     productSubType:
@@ -25,7 +32,6 @@ components:
     description:
       type: string
       nullable: true
-      maxLength: 500
       description: Description and comments
       example: Sample city center model
     keywords:
@@ -35,7 +41,11 @@ components:
       example: sample, city
     classification:
       type: string
-      pattern: ^[a-zA-Z0-9]+$
+      enum:
+        - Unclassified
+        - Restricted
+        - Confidential
+        - Secret
       description: Classification of the product
       example: Unclassified
     region:
@@ -47,6 +57,21 @@ components:
       description: Regions included in the product
       example:
         - France
+    srsId:
+      type: string
+      minLength: 1
+      description: EPSG code of the reference system
+      example: "4326"
+    srsName:
+      type: string
+      minLength: 1
+      description: Name of the reference system
+      example: WGS84GEO
+    producerName:
+      type: string
+      minLength: 1
+      description: Name of the producer (product owner)
+      example: ACME
     footprint:
       anyOf:
         - type: object
@@ -63,12 +88,25 @@ components:
                   anyOf:
                     - type: array
                       items:
-                        type: number
+                        anyOf:
+                          - type: number
+                            minimum: -180
+                            maximum: 180
+                          - type: number
+                            minimum: -90
+                            maximum: 90
                       minItems: 2
                       maxItems: 2
                     - type: array
                       items:
-                        type: number
+                        anyOf:
+                          - type: number
+                            minimum: -180
+                            maximum: 180
+                          - type: number
+                            minimum: -90
+                            maximum: 90
+                          - type: number
                       minItems: 3
                       maxItems: 3
                 minItems: 4
@@ -91,12 +129,25 @@ components:
                     anyOf:
                       - type: array
                         items:
-                          type: number
+                          anyOf:
+                            - type: number
+                              minimum: -180
+                              maximum: 180
+                            - type: number
+                              minimum: -90
+                              maximum: 90
                         minItems: 2
                         maxItems: 2
                       - type: array
                         items:
-                          type: number
+                          anyOf:
+                            - type: number
+                              minimum: -180
+                              maximum: 180
+                            - type: number
+                              minimum: -90
+                              maximum: 90
+                            - type: number
                         minItems: 3
                         maxItems: 3
                   minItems: 4
@@ -122,27 +173,6 @@ components:
       pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
       description: External id of the product
       example: SAMPLE_3D
-    productName:
-      type: string
-      minLength: 1
-      maxLength: 120
-      description: Name of product
-      example: sample
-    srsId:
-      type: string
-      minLength: 1
-      description: EPSG code of the reference system
-      example: "4326"
-    srsName:
-      type: string
-      minLength: 1
-      description: Name of the reference system
-      example: WGS84GEO
-    producerName:
-      type: string
-      minLength: 1
-      description: Name of the producer (product owner)
-      example: ACME
     productionSystem:
       type: string
       minLength: 1
@@ -197,7 +227,7 @@ components:
       type: number
       nullable: true
       minimum: 0
-      maximum: 250
+      maximum: 999
       description: Maximum absolute SEP90 spherical accuracy
       example: 5
     maxRelativeAccuracyCEP90:
@@ -218,7 +248,7 @@ components:
       type: number
       nullable: true
       minimum: 0
-      maximum: 100
+      maximum: 999
       description: Maximum relative SEP90 spherical accuracy
       example: 2
     sensors:
@@ -294,6 +324,8 @@ components:
     catalogRecordResponse:
       type: object
       properties:
+        productName:
+          $ref: "#/components/schemas/productName"
         productType:
           $ref: "#/components/schemas/productType"
         productSubType:
@@ -306,18 +338,16 @@ components:
           $ref: "#/components/schemas/classification"
         region:
           $ref: "#/components/schemas/region"
-        footprint:
-          $ref: "#/components/schemas/footprint"
-        productId:
-          $ref: "#/components/schemas/productId"
-        productName:
-          $ref: "#/components/schemas/productName"
         srsId:
           $ref: "#/components/schemas/srsId"
         srsName:
           $ref: "#/components/schemas/srsName"
         producerName:
           $ref: "#/components/schemas/producerName"
+        footprint:
+          $ref: "#/components/schemas/footprint"
+        productId:
+          $ref: "#/components/schemas/productId"
         productionSystem:
           $ref: "#/components/schemas/productionSystem"
         productionSystemVersion:
@@ -359,15 +389,15 @@ components:
         insertDate:
           $ref: "#/components/schemas/insertDate"
       required:
+        - productName
         - productType
         - classification
         - region
-        - footprint
-        - productId
-        - productName
         - srsId
         - srsName
         - producerName
+        - footprint
+        - productId
         - productionSystem
         - productionSystemVersion
         - productionDate
