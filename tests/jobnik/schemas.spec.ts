@@ -30,7 +30,7 @@ const metadata = {
   productId: 'PRD',
   productName: 'sample',
   productType: '3DPhotoRealistic',
-  classification: 'abc123',
+  classification: 'Unclassified',
   srsId: '4326',
   srsName: 'WGS84GEO',
   producerName: 'ACME',
@@ -140,7 +140,7 @@ describe('task schemas', () => {
     ['maxRelativeAccuracySEP90', { maxRelativeAccuracySEP90: 1000 }],
     ['minResolutionMeter', { minResolutionMeter: 2, maxResolutionMeter: 1 }],
     ['imagingTimeBeginUTC', { imagingTimeBeginUTC: '2025-07-09T00:00:00.000Z' }],
-    ['productName', { productName: 'a'.repeat(121) }],
+    ['productName', { productName: 'a'.repeat(51) }],
     ['productBBox', { productBBox: '1,2,3,4' }],
     ['productId', { productId: 'PRD north' }],
     ['srsId', { srsId: '99999' }],
@@ -174,7 +174,7 @@ describe('jobDataSchema', () => {
     { productId: '1PRD', productName: 'sample' },
     { productId: 'PRD-north', productName: 'sample' },
     { productId: `A${'a'.repeat(37)}`, productName: 'sample' },
-    { productId: 'PRD', productName: 'a'.repeat(121) },
+    { productId: 'PRD', productName: 'a'.repeat(51) },
   ])('should reject %o', (changes) => {
     expect(jobDataSchema.safeParse({ modelId, ...changes }).success).toBe(false);
   });

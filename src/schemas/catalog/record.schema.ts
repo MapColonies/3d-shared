@@ -1,24 +1,8 @@
-import { jobRecordMetadataSchema } from '../jobnik/tasks.schema';
-import {
-  insertDateSchema,
-  linksSchema,
-  productStatusSchema,
-  productVersionSchema,
-  recordIdSchema,
-  recordTypeSchema,
-  refineRecordRanges,
-} from './fields.schema';
+import { z } from 'zod';
+import { refineRecordRanges, catalogRecordResponseFields } from '../core/metadata.schema';
 
-export const catalogRecordResponseSchema = jobRecordMetadataSchema
-  .innerType()
-  .extend({
-    id: recordIdSchema,
-    productVersion: productVersionSchema,
-    productStatus: productStatusSchema,
-    type: recordTypeSchema,
-    links: linksSchema.optional(),
-    insertDate: insertDateSchema,
-  })
+export const catalogRecordResponseSchema = z
+  .object(catalogRecordResponseFields)
   .strict()
   .superRefine(refineRecordRanges)
   .openapi('catalogRecordResponse');

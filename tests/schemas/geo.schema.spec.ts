@@ -137,3 +137,30 @@ describe('geo.schema', () => {
     });
   });
 });
+
+describe('geometrySchema coordinates', () => {
+  const square = (lon: number, lat: number): unknown => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [lon, lat],
+        [lon + 1, lat],
+        [lon + 1, lat + 1],
+        [lon, lat],
+      ],
+    ],
+  });
+
+  it('should accept WGS84 coordinates', () => {
+    expect(geometrySchema.safeParse(square(10, 20)).success).toBe(true);
+  });
+
+  it.each([
+    [180.5, 20],
+    [-181, 20],
+    [10, 90.5],
+    [10, -91],
+  ])('should reject the coordinate (%d, %d)', (lon, lat) => {
+    expect(geometrySchema.safeParse(square(lon, lat)).success).toBe(false);
+  });
+});

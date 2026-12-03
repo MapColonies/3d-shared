@@ -1,8 +1,14 @@
+import { SHAPE_METADATA_COLUMNS } from '../constants/ingestion';
 import { shapeMetadataRowSchema } from '../schemas/ingestion/shapeMetadata.schema';
-import type { ShapeMetadataResult, ShapeMetadataRow } from '../types/ingestion/types';
+import type { ShapeMetadataResult, ShapeMetadataRow } from '../types/ingestion/ingestion.type';
+
+const toColumn = (name: string | number): string =>
+  typeof name === 'string' && name in SHAPE_METADATA_COLUMNS
+    ? SHAPE_METADATA_COLUMNS[name as keyof typeof SHAPE_METADATA_COLUMNS].column
+    : String(name);
 
 const toErrors = (prefix: string, issues: { path: (string | number)[]; message: string }[]): string[] =>
-  issues.map((issue) => `${prefix}: ${issue.path.join('.')} ${issue.message}`);
+  issues.map((issue) => `${prefix}: ${issue.path.map(toColumn).join('.')} ${issue.message}`);
 
 export const extractShapeMetadataRow = (properties: Record<string, unknown>): ShapeMetadataResult<ShapeMetadataRow> => {
   const result = shapeMetadataRowSchema.safeParse(properties);

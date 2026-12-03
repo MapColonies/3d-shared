@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { catalogRecordResponseSchema, productIdSchema } from '../../src/schemas/catalog';
+import { catalogRecordResponseSchema } from '../../src/schemas/catalog';
+import { productIdSchema } from '../../src/schemas/core';
 import { jobRecordMetadataSchema } from '../../src/schemas/jobnik';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 
@@ -32,7 +33,7 @@ const metadata = {
   srsId: '4326',
   srsName: 'WGS84GEO',
   region: ['France'],
-  classification: '5',
+  classification: 'Unclassified',
   productionSystem: 'sys',
   productionSystemVersion: '1.0',
   productionDate: '2025-03-01T00:00:00.000Z',
@@ -64,7 +65,7 @@ describe('jobRecordMetadataSchema', () => {
     expect(jobRecordMetadataSchema.safeParse({ ...metadata, [field]: value }).success).toBe(false);
   });
 
-  it('should accept SEP90 accuracies up to 999', () => {
+  it('should accept the SEP90 accuracies up to 999', () => {
     expect(jobRecordMetadataSchema.safeParse({ ...metadata, maxAbsoluteAccuracySEP90: 999, maxRelativeAccuracySEP90: 999 }).success).toBe(true);
   });
 
@@ -77,8 +78,8 @@ describe('jobRecordMetadataSchema', () => {
     expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
   });
 
-  it('should trim the classification', () => {
-    expect(jobRecordMetadataSchema.parse({ ...metadata, classification: ' 5 ' }).classification).toBe('5');
+  it('should reject an empty classification', () => {
+    expect(jobRecordMetadataSchema.safeParse({ ...metadata, classification: ' ' }).success).toBe(false);
   });
 
   it('should accept keywords', () => {

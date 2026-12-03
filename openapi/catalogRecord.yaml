@@ -5,6 +5,12 @@ info:
 paths: {}
 components:
   schemas:
+    productName:
+      type: string
+      minLength: 1
+      maxLength: 50
+      description: Name of the product
+      example: sample
     productType:
       type: string
       enum:
@@ -25,7 +31,6 @@ components:
     description:
       type: string
       nullable: true
-      maxLength: 500
       description: Description and comments
       example: Sample city center model
     keywords:
@@ -35,8 +40,9 @@ components:
       example: sample, city
     classification:
       type: string
-      pattern: ^[a-zA-Z0-9]+$
-      description: Classification of the product
+      minLength: 1
+      description: Classification code of the product, one of the lookup-tables
+        classification values
       example: Unclassified
     region:
       type: array
@@ -47,17 +53,144 @@ components:
       description: Regions included in the product
       example:
         - France
+    srsId:
+      type: string
+      minLength: 1
+      description: EPSG code of the reference system
+      example: "4326"
+    srsName:
+      type: string
+      minLength: 1
+      description: Name of the reference system
+      example: WGS84GEO
+    producerName:
+      type: string
+      minLength: 1
+      description: Name of the producer (product owner)
+      example: ACME
+    footprint:
+      anyOf:
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - Polygon
+            coordinates:
+              type: array
+              items:
+                type: array
+                items:
+                  anyOf:
+                    - type: array
+                      items:
+                        anyOf:
+                          - type: number
+                            minimum: -180
+                            maximum: 180
+                          - type: number
+                            minimum: -90
+                            maximum: 90
+                      minItems: 2
+                      maxItems: 2
+                    - type: array
+                      items:
+                        anyOf:
+                          - type: number
+                            minimum: -180
+                            maximum: 180
+                          - type: number
+                            minimum: -90
+                            maximum: 90
+                          - type: number
+                      minItems: 3
+                      maxItems: 3
+                minItems: 4
+          required:
+            - type
+            - coordinates
+        - type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - MultiPolygon
+            coordinates:
+              type: array
+              items:
+                type: array
+                items:
+                  type: array
+                  items:
+                    anyOf:
+                      - type: array
+                        items:
+                          anyOf:
+                            - type: number
+                              minimum: -180
+                              maximum: 180
+                            - type: number
+                              minimum: -90
+                              maximum: 90
+                        minItems: 2
+                        maxItems: 2
+                      - type: array
+                        items:
+                          anyOf:
+                            - type: number
+                              minimum: -180
+                              maximum: 180
+                            - type: number
+                              minimum: -90
+                              maximum: 90
+                            - type: number
+                        minItems: 3
+                        maxItems: 3
+                  minItems: 4
+          required:
+            - type
+            - coordinates
+      description: Geographic demarcation of the product
+      example:
+        type: Polygon
+        coordinates:
+          - - - 10.28
+              - 20.6
+            - - 10.31
+              - 20.6
+            - - 10.31
+              - 20.62
+            - - 10.28
+              - 20.62
+            - - 10.28
+              - 20.6
     productId:
       type: string
       pattern: ^[A-Za-z]{1}[A-Za-z0-9_]{0,36}$
       description: External id of the product
       example: SAMPLE_3D
-    productName:
+    productionSystem:
       type: string
       minLength: 1
-      maxLength: 120
-      description: Name of product
-      example: sample
+      description: Production system
+      example: Photomesh
+    productionSystemVersion:
+      type: string
+      minLength: 1
+      maxLength: 20
+      description: Version of the production system
+      example: "7.8"
+    maxAbsoluteAccuracyCEP90:
+      type: number
+      minimum: 0
+      maximum: 999
+      description: Maximum absolute CEP90 horizontal accuracy
+      example: 3
+    productionDate:
+      type: string
+      format: date-time
+      description: Production date of the product, the latest production date of its parts
+      example: 2025-03-01T00:00:00.000Z
     imagingTimeBeginUTC:
       type: string
       format: date-time
@@ -80,12 +213,6 @@ components:
       maximum: 8000
       description: Maximum resolution in meters
       example: 2
-    maxAbsoluteAccuracyCEP90:
-      type: number
-      minimum: 0
-      maximum: 999
-      description: Maximum absolute CEP90 horizontal accuracy
-      example: 3
     maxAbsoluteAccuracyLEP90:
       type: number
       minimum: 0
@@ -130,107 +257,6 @@ components:
       example:
         - UAV
         - OTHER
-    footprint:
-      anyOf:
-        - type: object
-          properties:
-            type:
-              type: string
-              enum:
-                - Polygon
-            coordinates:
-              type: array
-              items:
-                type: array
-                items:
-                  anyOf:
-                    - type: array
-                      items:
-                        type: number
-                      minItems: 2
-                      maxItems: 2
-                    - type: array
-                      items:
-                        type: number
-                      minItems: 3
-                      maxItems: 3
-                minItems: 4
-          required:
-            - type
-            - coordinates
-        - type: object
-          properties:
-            type:
-              type: string
-              enum:
-                - MultiPolygon
-            coordinates:
-              type: array
-              items:
-                type: array
-                items:
-                  type: array
-                  items:
-                    anyOf:
-                      - type: array
-                        items:
-                          type: number
-                        minItems: 2
-                        maxItems: 2
-                      - type: array
-                        items:
-                          type: number
-                        minItems: 3
-                        maxItems: 3
-                  minItems: 4
-          required:
-            - type
-            - coordinates
-      description: Geographic demarcation of the product
-      example:
-        type: Polygon
-        coordinates:
-          - - - 10.28
-              - 20.6
-            - - 10.31
-              - 20.6
-            - - 10.31
-              - 20.62
-            - - 10.28
-              - 20.62
-            - - 10.28
-              - 20.6
-    srsId:
-      type: string
-      minLength: 1
-      description: EPSG code of the reference system
-      example: "4326"
-    srsName:
-      type: string
-      minLength: 1
-      description: Name of the reference system
-      example: WGS84GEO
-    productionSystem:
-      type: string
-      minLength: 1
-      description: Production system
-      example: Photomesh
-    productionSystemVersion:
-      type: string
-      minLength: 1
-      maxLength: 20
-      description: Version of the production system
-      example: "7.8"
-    productionDate:
-      type: string
-      format: date-time
-      description: Production date of the product
-      example: 2025-03-01T00:00:00.000Z
-    producerName:
-      type: string
-      minLength: 1
-      description: Name of the producer (product owner)
-      example: ACME
     id:
       type: string
       format: uuid
@@ -294,6 +320,8 @@ components:
     catalogRecordResponse:
       type: object
       properties:
+        productName:
+          $ref: "#/components/schemas/productName"
         productType:
           $ref: "#/components/schemas/productType"
         productSubType:
@@ -306,10 +334,24 @@ components:
           $ref: "#/components/schemas/classification"
         region:
           $ref: "#/components/schemas/region"
+        srsId:
+          $ref: "#/components/schemas/srsId"
+        srsName:
+          $ref: "#/components/schemas/srsName"
+        producerName:
+          $ref: "#/components/schemas/producerName"
+        footprint:
+          $ref: "#/components/schemas/footprint"
         productId:
           $ref: "#/components/schemas/productId"
-        productName:
-          $ref: "#/components/schemas/productName"
+        productionSystem:
+          $ref: "#/components/schemas/productionSystem"
+        productionSystemVersion:
+          $ref: "#/components/schemas/productionSystemVersion"
+        maxAbsoluteAccuracyCEP90:
+          $ref: "#/components/schemas/maxAbsoluteAccuracyCEP90"
+        productionDate:
+          $ref: "#/components/schemas/productionDate"
         imagingTimeBeginUTC:
           $ref: "#/components/schemas/imagingTimeBeginUTC"
         imagingTimeEndUTC:
@@ -318,8 +360,6 @@ components:
           $ref: "#/components/schemas/minResolutionMeter"
         maxResolutionMeter:
           $ref: "#/components/schemas/maxResolutionMeter"
-        maxAbsoluteAccuracyCEP90:
-          $ref: "#/components/schemas/maxAbsoluteAccuracyCEP90"
         maxAbsoluteAccuracyLEP90:
           $ref: "#/components/schemas/maxAbsoluteAccuracyLEP90"
         maxAbsoluteAccuracySEP90:
@@ -332,20 +372,6 @@ components:
           $ref: "#/components/schemas/maxRelativeAccuracySEP90"
         sensors:
           $ref: "#/components/schemas/sensors"
-        footprint:
-          $ref: "#/components/schemas/footprint"
-        srsId:
-          $ref: "#/components/schemas/srsId"
-        srsName:
-          $ref: "#/components/schemas/srsName"
-        productionSystem:
-          $ref: "#/components/schemas/productionSystem"
-        productionSystemVersion:
-          $ref: "#/components/schemas/productionSystemVersion"
-        productionDate:
-          $ref: "#/components/schemas/productionDate"
-        producerName:
-          $ref: "#/components/schemas/producerName"
         id:
           $ref: "#/components/schemas/id"
         productVersion:
@@ -359,25 +385,25 @@ components:
         insertDate:
           $ref: "#/components/schemas/insertDate"
       required:
+        - productName
         - productType
         - classification
         - region
+        - srsId
+        - srsName
+        - producerName
+        - footprint
         - productId
-        - productName
+        - productionSystem
+        - productionSystemVersion
+        - maxAbsoluteAccuracyCEP90
+        - productionDate
         - imagingTimeBeginUTC
         - imagingTimeEndUTC
         - minResolutionMeter
         - maxResolutionMeter
-        - maxAbsoluteAccuracyCEP90
         - maxAbsoluteAccuracyLEP90
         - sensors
-        - footprint
-        - srsId
-        - srsName
-        - productionSystem
-        - productionSystemVersion
-        - productionDate
-        - producerName
         - id
         - productVersion
         - productStatus
