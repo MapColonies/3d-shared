@@ -35,9 +35,9 @@ components:
       example: sample, city
     classification:
       type: string
-      pattern: ^[a-zA-Z0-9]+$
-      description: Classification of the product
-      example: Unclassified
+      pattern: ^[0-9]$|^[1-9][0-9]$|^(100)$
+      description: Classification of the product, a value between 0 and 100
+      example: "4"
     region:
       type: array
       items:

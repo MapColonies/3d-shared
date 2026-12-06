@@ -149,9 +149,9 @@ export const regionSchema = listSchema(INGESTION_VALIDATIONS.region.minItems)
 export const classificationSchema = z
   .string()
   .trim()
-  .regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern))
-  .describe('Classification of the product')
-  .openapi('classification', { example: 'Unclassified' });
+  .regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern), MESSAGES.classification)
+  .describe('Classification of the product, a value between 0 and 100')
+  .openapi('classification', { example: '4' });
 
 export const productionSystemSchema = textSchema.describe('Production system').openapi('productionSystem', { example: 'Photomesh' });
 

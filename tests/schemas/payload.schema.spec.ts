@@ -7,7 +7,7 @@ const validPayload = {
   productShapefilePath: '\\\\share\\models\\sample\\shape\\Product.shp',
   metadataShapefilePath: '\\\\share\\models\\sample\\shape\\ShapeMetadata.shp',
   productType: LAYER_3D_PRODUCT_TYPE_LIST[0],
-  classification: 'abc123',
+  classification: '4',
   region: ['France'],
 };
 
@@ -83,19 +83,25 @@ describe('ingestion3DPayloadSchema', () => {
   });
 
   it.each([
+    { classification: '0', expected: '0' },
     { classification: '4', expected: '4' },
-    { classification: 'ABC', expected: 'ABC' },
-    { classification: ' abc123 ', expected: 'abc123' },
+    { classification: '100', expected: '100' },
+    { classification: ' 42 ', expected: '42' },
   ])('should accept the classification $classification', ({ classification, expected }) => {
     expect(ingestion3DPayloadSchema.parse({ ...validPayload, classification }).classification).toBe(expected);
   });
 
-  it.each([{ classification: '' }, { classification: ' ' }, { classification: 'not valid!' }, { classification: 4 }])(
-    'should reject the classification %o',
-    (override) => {
-      expect(issuePaths({ ...validPayload, ...override })).toEqual(['classification']);
-    }
-  );
+  it.each([
+    { classification: '' },
+    { classification: ' ' },
+    { classification: '101' },
+    { classification: '07' },
+    { classification: '-1' },
+    { classification: 'Unclassified' },
+    { classification: 4 },
+  ])('should reject the classification %o', (override) => {
+    expect(issuePaths({ ...validPayload, ...override })).toEqual(['classification']);
+  });
 
   it.each([
     { productSubType: 'mesh' },

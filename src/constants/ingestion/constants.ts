@@ -6,7 +6,7 @@ export const INGESTION_VALIDATIONS = {
     maxLength: 120,
   },
   classification: {
-    pattern: '^[a-zA-Z0-9]+$',
+    pattern: '^[0-9]$|^[1-9][0-9]$|^(100)$',
   },
   description: {
     maxLength: 500,
@@ -42,6 +42,7 @@ export const VALIDATION_MESSAGES = {
   list: 'must contain at least one value',
   productId: 'must start with a letter and contain only letters, numbers and underscores',
   srsId: 'must be a valid EPSG code',
+  classification: 'must be a number between 0 and 100',
 } as const;
 
 export const SHAPE_METADATA_COLUMNS = {
