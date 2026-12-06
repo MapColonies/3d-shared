@@ -56,5 +56,4 @@ const entries = Object.entries(columns) as [ShapeMetadataField, { column: string
 export const shapeMetadataRowSchema = z
   .object(Object.fromEntries(entries.map(([field, { column, cell }]) => [column, columnSchema(shapeMetadataFields[field], cell)])))
   .transform((row) => Object.fromEntries(entries.map(([field, { column }]) => [field, row[column]])) as ShapeMetadataValues)
-  .superRefine(refineRecordRanges)
-  .refine((row) => new Date(row.imagingTimeEndUTC) <= new Date(), { path: ['imagingTimeEndUTC'], message: 'must not be in the future' });
+  .superRefine(refineRecordRanges);

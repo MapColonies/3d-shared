@@ -37,6 +37,9 @@ export const refineRecordRanges = (record: RecordRanges, ctx: z.RefinementCtx): 
   if (new Date(record.imagingTimeBeginUTC) > new Date(record.imagingTimeEndUTC)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeBeginUTC'], message: 'must not be later than the imaging end date' });
   }
+  if (new Date(record.imagingTimeEndUTC) > new Date()) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeEndUTC'], message: 'must not be in the future' });
+  }
 };
 
 export const productIdSchema = z

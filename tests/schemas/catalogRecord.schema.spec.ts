@@ -81,6 +81,13 @@ describe('jobRecordMetadataSchema', () => {
     expect(jobRecordMetadataSchema.parse({ ...metadata, classification: ' 5 ' }).classification).toBe('5');
   });
 
+  it('should reject an imaging end date in the future', () => {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const result = jobRecordMetadataSchema.safeParse({ ...metadata, imagingTimeEndUTC: tomorrow });
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual(['imagingTimeEndUTC']);
+  });
+
   it('should accept keywords', () => {
     expect(jobRecordMetadataSchema.safeParse({ ...metadata, keywords: 'sample, city' }).success).toBe(true);
   });
