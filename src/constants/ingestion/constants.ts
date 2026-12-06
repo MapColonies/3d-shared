@@ -45,8 +45,6 @@ export const VALIDATION_MESSAGES = {
 export const SHAPE_METADATA_COLUMNS = {
   productId: { column: 'prodID', cell: 'text' },
   productName: { column: 'prodName', cell: 'text' },
-  srsId: { column: 'srsId', cell: 'text' },
-  srsName: { column: 'srsName', cell: 'text' },
   producerName: { column: 'producer', cell: 'text' },
   productionSystem: { column: 'prodSys', cell: 'text' },
   productionSystemVersion: { column: 'prodVer', cell: 'text' },
@@ -64,7 +62,6 @@ export const SHAPE_METADATA_COLUMNS = {
   maxRelativeAccuracyCEP90: { column: 'relCep90', cell: 'number' },
   maxRelativeAccuracyLEP90: { column: 'relLep90', cell: 'number' },
   maxRelativeAccuracySEP90: { column: 'relSep90', cell: 'number' },
-  description: { column: 'desc', cell: 'text' },
   cities: { column: 'cities', cell: 'list' },
   inliersAmt: { column: 'inliersAmt', cell: 'number' },
   accAlg: { column: 'accAlg', cell: 'text' },

@@ -252,12 +252,16 @@ export const jobRecordMetadataFields = {
 };
 
 export const payloadFields = z.object(jobRecordMetadataFields).pick({
+  productName: true,
   productType: true,
   productSubType: true,
   description: true,
   keywords: true,
   classification: true,
   region: true,
+  srsId: true,
+  srsName: true,
+  producerName: true,
 }).shape;
 
 export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
@@ -266,10 +270,6 @@ export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
 
 export const shapeMetadataProductFields = z.object(jobRecordMetadataFields).pick({
   productId: true,
-  productName: true,
-  srsId: true,
-  srsName: true,
-  producerName: true,
   productionSystem: true,
   productionSystemVersion: true,
   productionDate: true,
@@ -291,7 +291,8 @@ export const partsSummaryFields = z.object(jobRecordMetadataFields).pick({
 
 export const partFields = {
   partId: partIdSchema,
-  description: descriptionSchema,
+  productName: productNameSchema,
+  producerName: producerNameSchema,
   countries: regionSchema,
   cities: citiesSchema,
   inliersAmt: inliersAmtSchema,

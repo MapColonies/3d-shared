@@ -6,8 +6,6 @@ import { shapeMetadataFields } from '../../src/schemas/ingestion';
 const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   prodID: 'PRD',
   prodName: 'sample',
-  srsId: '4326',
-  srsName: 'WGS84GEO',
   producer: 'ACME',
   prodSys: 'sys',
   prodVer: '1',
@@ -27,8 +25,6 @@ const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> =
 const MANDATORY_FIELDS = [
   'prodID',
   'prodName',
-  'srsId',
-  'srsName',
   'producer',
   'prodSys',
   'prodVer',
@@ -73,7 +69,6 @@ describe('extractShapeMetadataRow', () => {
           relLep90: 1.5,
           relSep90: 2,
           id: 7,
-          desc: ' a part ',
           countries: 'France, USA',
           cities: 'Sample',
           inliersAmt: 12,
@@ -88,8 +83,6 @@ describe('extractShapeMetadataRow', () => {
         data: {
           productId: 'PRD',
           productName: 'sample',
-          srsId: '4326',
-          srsName: 'WGS84GEO',
           producerName: 'ACME',
           productionSystem: 'sys',
           productionSystemVersion: '1',
@@ -106,7 +99,6 @@ describe('extractShapeMetadataRow', () => {
           maxRelativeAccuracySEP90: 2,
           sensors: ['UAV', 'OTHER'],
           partId: 7,
-          description: 'a part',
           countries: ['France', 'USA'],
           cities: ['Sample'],
           inliersAmt: 12,
@@ -138,7 +130,7 @@ describe('extractShapeMetadataRow', () => {
 
     it('should leave every optional attribute undefined when absent, null or blank', () => {
       const result = extractShapeMetadataRow(
-        row({ absSep90: undefined, relCep90: null, relLep90: '', relSep90: '  ', desc: '  ', cities: '', inliersAmt: null, accAlg: '', std: null })
+        row({ absSep90: undefined, relCep90: null, relLep90: '', relSep90: '  ', cities: '', inliersAmt: null, accAlg: '', std: null })
       );
 
       expect(result).toMatchObject({
@@ -148,7 +140,6 @@ describe('extractShapeMetadataRow', () => {
           maxRelativeAccuracyCEP90: undefined,
           maxRelativeAccuracyLEP90: undefined,
           maxRelativeAccuracySEP90: undefined,
-          description: undefined,
           cities: undefined,
           inliersAmt: undefined,
           accAlg: undefined,
@@ -159,7 +150,7 @@ describe('extractShapeMetadataRow', () => {
     });
   });
 
-  describe.each(['prodID', 'prodName', 'srsId', 'srsName', 'producer', 'prodSys', 'prodVer'])('mandatory text %s', (field) => {
+  describe.each(['prodID', 'prodName', 'producer', 'prodSys', 'prodVer'])('mandatory text %s', (field) => {
     it.each([{ value: undefined }, { value: null }, { value: '' }, { value: '   ' }])('should report $value as mandatory', ({ value }) => {
       expect(errorsOf(row({ [field]: value }))).toEqual([`ShapeMetadata: ${field} is mandatory`]);
     });
@@ -171,9 +162,9 @@ describe('extractShapeMetadataRow', () => {
 
   describe('text', () => {
     it('should trim text', () => {
-      expect(extractShapeMetadataRow(row({ prodID: ' PRD ', desc: ' a part ' }))).toMatchObject({
+      expect(extractShapeMetadataRow(row({ prodID: ' PRD ', accAlg: ' alg ' }))).toMatchObject({
         success: true,
-        data: { productId: 'PRD', description: 'a part' },
+        data: { productId: 'PRD', accAlg: 'alg' },
       });
     });
 
@@ -194,10 +185,6 @@ describe('extractShapeMetadataRow', () => {
       expect(errorsOf(row({ prodID }))).toEqual(['ShapeMetadata: prodID must start with a letter and contain only letters, numbers and underscores']);
     });
 
-    it.each(['EPSG:4326', '99999'])('should reject the srsId %o', (srsId) => {
-      expect(errorsOf(row({ srsId }))).toEqual(['ShapeMetadata: srsId must be a valid EPSG code']);
-    });
-
     it('should check the product name length after collapsing whitespace', () => {
       const name = `${'a'.repeat(60)}   ${'a'.repeat(59)}`;
 
@@ -211,7 +198,7 @@ describe('extractShapeMetadataRow', () => {
       expect(errorsOf(row({ prodName: 'a'.repeat(121) }))).toEqual(['ShapeMetadata: prodName must be at most 120 characters']);
     });
 
-    it.each(['desc', 'accAlg'])('should reject a non-text value in the optional text %s', (field) => {
+    it.each(['accAlg'])('should reject a non-text value in the optional text %s', (field) => {
       expect(errorsOf(row({ [field]: 12 }))).toEqual([`ShapeMetadata: ${field} must be text`]);
     });
   });

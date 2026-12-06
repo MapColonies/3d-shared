@@ -6,10 +6,27 @@ const validPayload = {
   modelPath: '\\\\share\\models\\sample\\data\\tileset.json',
   productShapefilePath: '\\\\share\\models\\sample\\shape\\Product.shp',
   metadataShapefilePath: '\\\\share\\models\\sample\\shape\\ShapeMetadata.shp',
+  productName: 'sample',
   productType: LAYER_3D_PRODUCT_TYPE_LIST[0],
   classification: '4',
   region: ['France'],
+  srsId: '4326',
+  srsName: 'WGS84GEO',
+  producerName: 'ACME',
 };
+
+const MANDATORY_FIELDS = [
+  'modelPath',
+  'productShapefilePath',
+  'metadataShapefilePath',
+  'productName',
+  'productType',
+  'classification',
+  'region',
+  'srsId',
+  'srsName',
+  'producerName',
+];
 
 describe('ingestion3DPayloadSchema', () => {
   const issuePaths = (payload: Record<string, unknown>): string[] => {
@@ -29,22 +46,16 @@ describe('ingestion3DPayloadSchema', () => {
     expect(issuePaths({ ...validPayload, ...override })).toEqual(['productType']);
   });
 
-  it.each(['modelPath', 'productShapefilePath', 'metadataShapefilePath', 'productType', 'classification', 'region'])(
-    'should reject a payload without the mandatory field %s',
-    (field) => {
-      const missing: Record<string, unknown> = { ...validPayload };
-      delete missing[field];
+  it.each(MANDATORY_FIELDS)('should reject a payload without the mandatory field %s', (field) => {
+    const missing: Record<string, unknown> = { ...validPayload };
+    delete missing[field];
 
-      expect(issuePaths(missing)).toEqual([field]);
-    }
-  );
+    expect(issuePaths(missing)).toEqual([field]);
+  });
 
-  it.each(['modelPath', 'productShapefilePath', 'metadataShapefilePath', 'productType', 'classification', 'region'])(
-    'should reject a payload with a null mandatory field %s',
-    (field) => {
-      expect(issuePaths({ ...validPayload, [field]: null })).toEqual([field]);
-    }
-  );
+  it.each(MANDATORY_FIELDS)('should reject a payload with a null mandatory field %s', (field) => {
+    expect(issuePaths({ ...validPayload, [field]: null })).toEqual([field]);
+  });
 
   it.each(['modelPath', 'productShapefilePath', 'metadataShapefilePath'].flatMap((field) => ['', ' ', 1].map((value) => ({ field, value }))))(
     'should reject the $field value $value',
@@ -52,6 +63,14 @@ describe('ingestion3DPayloadSchema', () => {
       expect(issuePaths({ ...validPayload, [field]: value })).toEqual([field]);
     }
   );
+
+  it.each(['EPSG:4326', '99999'])('should reject the srsId %o', (srsId) => {
+    expect(issuePaths({ ...validPayload, srsId })).toEqual(['srsId']);
+  });
+
+  it('should collapse repeated whitespace in the product name', () => {
+    expect(ingestion3DPayloadSchema.parse({ ...validPayload, productName: ' sample \t  north ' }).productName).toBe('sample north');
+  });
 
   it('should trim the paths', () => {
     expect(ingestion3DPayloadSchema.parse({ ...validPayload, modelPath: ` ${validPayload.modelPath} ` }).modelPath).toBe(validPayload.modelPath);
