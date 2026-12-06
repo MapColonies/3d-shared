@@ -1,13 +1,6 @@
 import { z } from 'zod';
-import {
-  classificationSchema,
-  descriptionSchema,
-  keywordsSchema,
-  productSubTypeSchema,
-  productTypeSchema,
-  regionSchema,
-} from '../catalog/fields.schema';
-import { jobDataSchema } from '../jobnik/jobs.schema';
+import { jobDataSchema } from '../core/job.schema';
+import { classificationSchema, descriptionSchema, keywordsSchema, productSubTypeSchema, productTypeSchema, regionSchema } from './metadata.schema';
 
 export const ingestion3DPayloadSchema = z.object({
   modelPath: z.string().trim().min(1),

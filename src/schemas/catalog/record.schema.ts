@@ -1,4 +1,4 @@
-import { jobRecordMetadataSchema } from '../jobnik/tasks.schema';
+import { jobRecordMetadataSchema } from '../ingestion/task.schema';
 import {
   insertDateSchema,
   linksSchema,
@@ -7,7 +7,7 @@ import {
   recordIdSchema,
   recordTypeSchema,
   refineRecordRanges,
-} from './fields.schema';
+} from '../ingestion/metadata.schema';
 
 export const catalogRecordResponseSchema = jobRecordMetadataSchema
   .innerType()

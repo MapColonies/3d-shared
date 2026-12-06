@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { simplifyProductName } from '../../src/utils/productName';
+import { simplifyProductName } from '../../src/utils/layer.utils';
 
 describe('simplifyProductName', () => {
   it.each([

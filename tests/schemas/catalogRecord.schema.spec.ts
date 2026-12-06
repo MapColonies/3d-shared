@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { catalogRecordResponseSchema, productIdSchema } from '../../src/schemas/catalog';
-import { jobRecordMetadataSchema } from '../../src/schemas/jobnik';
+import { catalogRecordResponseSchema } from '../../src/schemas/catalog';
+import { jobRecordMetadataSchema, productIdSchema } from '../../src/schemas/ingestion';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
 
 const omit = <T extends Record<string, unknown>>(value: T, field: string): Partial<T> =>
