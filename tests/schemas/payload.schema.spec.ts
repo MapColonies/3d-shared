@@ -116,12 +116,17 @@ describe('ingestion3DPayloadSchema', () => {
   it.each([
     ['productSubType', 1],
     ['description', 1],
-    ['description', 'x'.repeat(501)],
     ['description', ['text']],
     ['keywords', 1],
     ['keywords', ['city']],
   ])('should reject the optional field %s with the value %o', (field, value) => {
     expect(issuePaths({ ...validPayload, [field]: value })).toEqual([field]);
+  });
+
+  it('should accept a long description', () => {
+    const description = 'x'.repeat(5000);
+
+    expect(ingestion3DPayloadSchema.parse({ ...validPayload, description }).description).toBe(description);
   });
 
   it('should drop unknown fields', () => {

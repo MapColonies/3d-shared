@@ -8,9 +8,6 @@ export const INGESTION_VALIDATIONS = {
   classification: {
     pattern: '^[0-9]$|^[1-9][0-9]$|^(100)$',
   },
-  description: {
-    maxLength: 500,
-  },
   productionSystemVersion: {
     maxLength: 20,
   },

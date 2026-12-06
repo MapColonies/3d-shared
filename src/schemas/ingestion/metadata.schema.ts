@@ -12,7 +12,6 @@ extendZodWithOpenApi(z);
 const FOOTPRINT_EXAMPLE_BBOX = { west: 10.28, south: 20.6, east: 10.31, north: 20.62 };
 const { west, south, east, north } = FOOTPRINT_EXAMPLE_BBOX;
 const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName;
-const { maxLength: DESCRIPTION_MAX_LENGTH } = INGESTION_VALIDATIONS.description;
 const { maxLength: PRODUCTION_SYSTEM_VERSION_MAX_LENGTH } = INGESTION_VALIDATIONS.productionSystemVersion;
 
 const range = ({ min, max }: { min: number; max: number }): z.ZodNumber =>
@@ -66,7 +65,6 @@ export const productSubTypeSchema = z
 
 export const descriptionSchema = z
   .string()
-  .max(DESCRIPTION_MAX_LENGTH)
   .nullish()
   .describe('Description and comments')
   .openapi('description', { example: 'Sample city center model' });
