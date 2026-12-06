@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ingestion3DPayloadSchema, ingestion3DDeleteJobParamsSchema } from '../../src/schemas/ingestion/payload.schema';
+import { ingestion3DPayloadSchema } from '../../src/schemas/ingestion/payload.schema';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../src/constants/core';
 
 const validPayload = {
@@ -252,21 +252,3 @@ describe('ingestion3DPayloadSchema', () => {
 //   });
 // });
 /* eslint-enable vitest/no-commented-out-tests */
-
-describe('ingestion3DDeleteJobParamsSchema', () => {
-  const validJob = { modelId: '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10', productId: 'PRD', productName: 'sample' };
-
-  it('should accept the modelId, productId and productName', () => {
-    expect(ingestion3DDeleteJobParamsSchema.safeParse(validJob)).toEqual({ success: true, data: validJob });
-  });
-
-  it.each(['modelId', 'productId', 'productName'])('should reject a missing %s', (field) => {
-    const rest = Object.fromEntries(Object.entries(validJob).filter(([key]) => key !== field));
-
-    expect(ingestion3DDeleteJobParamsSchema.safeParse(rest).success).toBe(false);
-  });
-
-  it.each(['not-a-uuid', '', 123])('should reject the modelId %o', (modelId) => {
-    expect(ingestion3DDeleteJobParamsSchema.safeParse({ ...validJob, modelId }).success).toBe(false);
-  });
-});

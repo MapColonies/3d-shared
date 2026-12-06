@@ -1,33 +1,9 @@
 import { z } from 'zod';
 import { relativePathSchema } from '../core/file.schema';
-import { modelIdSchema } from '../core/job.schema';
-import {
-  footprintSchema,
-  imagingTimeBeginUTCSchema,
-  imagingTimeEndUTCSchema,
-  maxAbsoluteAccuracyCEP90Schema,
-  maxAbsoluteAccuracyLEP90Schema,
-  maxAbsoluteAccuracySEP90Schema,
-  maxRelativeAccuracyCEP90Schema,
-  maxRelativeAccuracyLEP90Schema,
-  maxRelativeAccuracySEP90Schema,
-  maxResolutionMeterSchema,
-  minResolutionMeterSchema,
-  producerNameSchema,
-  productIdSchema,
-  productionDateSchema,
-  productionSystemSchema,
-  productionSystemVersionSchema,
-  productNameSchema,
-  refineRecordRanges,
-  sensorsSchema,
-  srsIdSchema,
-  srsNameSchema,
-} from './metadata.schema';
-import { ingestion3DPayloadSchema } from './payload.schema';
+import { jobRecordMetadataFields, recordIdSchema, refineRecordRanges } from './metadata.schema';
 
 export const validateShapefilesTaskSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
@@ -38,7 +14,7 @@ export const extract3tzTaskSchema = z.object({
 
 export const planUploadTaskSchema = z.object({
   sourceDir: relativePathSchema,
-  s3KeyPrefix: modelIdSchema,
+  s3KeyPrefix: recordIdSchema,
 });
 
 export const uploadFilesTaskSchema = planUploadTaskSchema.extend({
@@ -46,39 +22,14 @@ export const uploadFilesTaskSchema = planUploadTaskSchema.extend({
 });
 
 export const insertPartsTaskSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
-export const jobRecordMetadataSchema = ingestion3DPayloadSchema
-  .omit({ modelPath: true, productShapefilePath: true, metadataShapefilePath: true })
-  .extend({
-    productId: productIdSchema,
-    productName: productNameSchema,
-    imagingTimeBeginUTC: imagingTimeBeginUTCSchema,
-    imagingTimeEndUTC: imagingTimeEndUTCSchema,
-    minResolutionMeter: minResolutionMeterSchema,
-    maxResolutionMeter: maxResolutionMeterSchema,
-    maxAbsoluteAccuracyCEP90: maxAbsoluteAccuracyCEP90Schema,
-    maxAbsoluteAccuracyLEP90: maxAbsoluteAccuracyLEP90Schema,
-    maxAbsoluteAccuracySEP90: maxAbsoluteAccuracySEP90Schema,
-    maxRelativeAccuracyCEP90: maxRelativeAccuracyCEP90Schema,
-    maxRelativeAccuracyLEP90: maxRelativeAccuracyLEP90Schema,
-    maxRelativeAccuracySEP90: maxRelativeAccuracySEP90Schema,
-    sensors: sensorsSchema,
-    footprint: footprintSchema,
-    srsId: srsIdSchema,
-    srsName: srsNameSchema,
-    productionSystem: productionSystemSchema,
-    productionSystemVersion: productionSystemVersionSchema,
-    productionDate: productionDateSchema,
-    producerName: producerNameSchema,
-  })
-  .strict()
-  .superRefine(refineRecordRanges);
+export const jobRecordMetadataSchema = z.object(jobRecordMetadataFields).strict().superRefine(refineRecordRanges);
 
 export const insertRecordTaskSchema = z.object({
-  modelId: modelIdSchema,
+  modelId: recordIdSchema,
   tilesetFilename: z.string().trim().min(1),
   metadata: jobRecordMetadataSchema,
 });

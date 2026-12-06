@@ -1,28 +1,28 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import { RecordStatus, RecordType } from '@map-colonies/types';
-import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
+import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../constants/ingestion';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
+import { isEpsgCode } from '../../utils/geo';
+import { simplifyProductName } from '../../utils/layer';
 import { geometrySchema } from '../core/geo.schema';
-import {
-  classificationSchema as classificationRule,
-  productIdSchema as productIdRule,
-  productNameSchema as productNameRule,
-  srsIdSchema as srsIdRule,
-} from '../core/product.schema';
 
 extendZodWithOpenApi(z);
 
-const PRODUCTION_SYSTEM_VERSION_MAX_LENGTH = 20;
-const DESCRIPTION_MAX_LENGTH = 500;
 const FOOTPRINT_EXAMPLE_BBOX = { west: 10.28, south: 20.6, east: 10.31, north: 20.62 };
 const { west, south, east, north } = FOOTPRINT_EXAMPLE_BBOX;
+const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName;
+const { maxLength: DESCRIPTION_MAX_LENGTH } = INGESTION_VALIDATIONS.description;
+const { maxLength: PRODUCTION_SYSTEM_VERSION_MAX_LENGTH } = INGESTION_VALIDATIONS.productionSystemVersion;
 
-const range = ({ min, max }: { min: number; max: number }): z.ZodNumber => z.number().min(min).max(max);
+const range = ({ min, max }: { min: number; max: number }): z.ZodNumber =>
+  z.number().finite(MESSAGES.number).min(min, `must be between ${min} and ${max}`).max(max, `must be between ${min} and ${max}`);
 
-const dateTimeSchema = z.string().datetime({ offset: true });
+const dateTimeSchema = z.string().datetime({ offset: true, message: MESSAGES.date });
 
-const textSchema = z.string().trim().min(1);
+const textSchema = z.string().trim().min(1, MESSAGES.mandatory);
+
+const listSchema = (minItems: number): z.ZodArray<typeof textSchema> => z.array(textSchema).min(minItems, MESSAGES.list);
 
 interface RecordRanges {
   imagingTimeBeginUTC: string;
@@ -33,21 +33,25 @@ interface RecordRanges {
 
 export const refineRecordRanges = (record: RecordRanges, ctx: z.RefinementCtx): void => {
   if (record.minResolutionMeter > record.maxResolutionMeter) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['minResolutionMeter'], message: 'must not be greater than maxResolutionMeter' });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['minResolutionMeter'], message: 'must not be greater than the maximum resolution' });
   }
   if (new Date(record.imagingTimeBeginUTC) > new Date(record.imagingTimeEndUTC)) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeBeginUTC'], message: 'must not be later than imagingTimeEndUTC' });
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['imagingTimeBeginUTC'], message: 'must not be later than the imaging end date' });
   }
 };
 
-export const productIdSchema = productIdRule.describe('External id of the product').openapi('productId', { example: 'SAMPLE_3D' });
+export const productIdSchema = z
+  .string()
+  .trim()
+  .regex(new RegExp(INGESTION_VALIDATIONS.productId.pattern), MESSAGES.productId)
+  .describe('External id of the product')
+  .openapi('productId', { example: 'SAMPLE_3D' });
 
-export const productNameSchema = productNameRule.openapi('productName', {
-  example: 'sample',
-  minLength: 1,
-  maxLength: INGESTION_VALIDATIONS.productName.maxLength,
-  description: 'Name of product',
-});
+export const productNameSchema = z
+  .string()
+  .transform(simplifyProductName)
+  .pipe(z.string().min(1, MESSAGES.mandatory).max(PRODUCT_NAME_MAX_LENGTH, `must be at most ${PRODUCT_NAME_MAX_LENGTH} characters`))
+  .openapi('productName', { example: 'sample', minLength: 1, maxLength: PRODUCT_NAME_MAX_LENGTH, description: 'Name of product' });
 
 export const productTypeSchema = z
   .enum(LAYER_3D_PRODUCT_TYPE_LIST as [string, ...string[]])
@@ -111,9 +115,7 @@ export const maxRelativeAccuracySEP90Schema = range(INGESTION_VALIDATIONS.accura
   .describe('Maximum relative SEP90 spherical accuracy')
   .openapi('maxRelativeAccuracySEP90', { example: 2 });
 
-export const sensorsSchema = z
-  .array(textSchema)
-  .min(INGESTION_VALIDATIONS.sensors.minItems)
+export const sensorsSchema = listSchema(INGESTION_VALIDATIONS.sensors.minItems)
   .describe('Sensors used for the product')
   .openapi('sensors', { example: ['UAV', 'OTHER'] });
 
@@ -132,17 +134,22 @@ export const footprintSchema = geometrySchema.describe('Geographic demarcation o
   },
 });
 
-export const srsIdSchema = srsIdRule.describe('EPSG code of the reference system').openapi('srsId', { example: '4326' });
+export const srsIdSchema = textSchema
+  .refine(isEpsgCode, MESSAGES.srsId)
+  .describe('EPSG code of the reference system')
+  .openapi('srsId', { example: '4326' });
 
 export const srsNameSchema = textSchema.describe('Name of the reference system').openapi('srsName', { example: 'WGS84GEO' });
 
-export const regionSchema = z
-  .array(textSchema)
-  .min(INGESTION_VALIDATIONS.region.minItems)
+export const regionSchema = listSchema(INGESTION_VALIDATIONS.region.minItems)
+  .transform((regions) => [...new Set(regions)])
   .describe('Regions included in the product')
   .openapi('region', { example: ['France'] });
 
-export const classificationSchema = classificationRule
+export const classificationSchema = z
+  .string()
+  .trim()
+  .regex(new RegExp(INGESTION_VALIDATIONS.classification.pattern))
   .describe('Classification of the product')
   .openapi('classification', { example: 'Unclassified' });
 
@@ -204,3 +211,114 @@ export const insertDateUTCSchema = dateTimeSchema
 export const updateDateUTCSchema = dateTimeSchema
   .describe('Date (UTC) the record was last updated in the catalog')
   .openapi('updateDateUTC', { example: '2025-03-05T00:00:00.000Z' });
+
+export const partIdSchema = z.number().int(MESSAGES.integer).nonnegative(MESSAGES.integer).describe('Id of the part inside the product');
+
+export const citiesSchema = listSchema(INGESTION_VALIDATIONS.cities.minItems).optional().describe('Cities covered by the part');
+
+export const inliersAmtSchema = z.number().finite(MESSAGES.number).optional().describe('Amount of inliers of the part accuracy measurement');
+
+export const accAlgSchema = textSchema.optional().describe('Algorithm of the part accuracy measurement');
+
+export const meanSchema = z.number().finite(MESSAGES.number).optional().describe('Mean of the part accuracy measurement');
+
+export const stdSchema = z.number().finite(MESSAGES.number).optional().describe('Standard deviation of the part accuracy measurement');
+
+export const jobRecordMetadataFields = {
+  productType: productTypeSchema,
+  productSubType: productSubTypeSchema,
+  description: descriptionSchema,
+  keywords: keywordsSchema,
+  classification: classificationSchema,
+  region: regionSchema,
+  productId: productIdSchema,
+  productName: productNameSchema,
+  imagingTimeBeginUTC: imagingTimeBeginUTCSchema,
+  imagingTimeEndUTC: imagingTimeEndUTCSchema,
+  minResolutionMeter: minResolutionMeterSchema,
+  maxResolutionMeter: maxResolutionMeterSchema,
+  maxAbsoluteAccuracyCEP90: maxAbsoluteAccuracyCEP90Schema,
+  maxAbsoluteAccuracyLEP90: maxAbsoluteAccuracyLEP90Schema,
+  maxAbsoluteAccuracySEP90: maxAbsoluteAccuracySEP90Schema,
+  maxRelativeAccuracyCEP90: maxRelativeAccuracyCEP90Schema,
+  maxRelativeAccuracyLEP90: maxRelativeAccuracyLEP90Schema,
+  maxRelativeAccuracySEP90: maxRelativeAccuracySEP90Schema,
+  sensors: sensorsSchema,
+  footprint: footprintSchema,
+  srsId: srsIdSchema,
+  srsName: srsNameSchema,
+  productionSystem: productionSystemSchema,
+  productionSystemVersion: productionSystemVersionSchema,
+  productionDate: productionDateSchema,
+  producerName: producerNameSchema,
+};
+
+export const payloadFields = z.object(jobRecordMetadataFields).pick({
+  productType: true,
+  productSubType: true,
+  description: true,
+  keywords: true,
+  classification: true,
+  region: true,
+}).shape;
+
+export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
+  footprint: true,
+}).shape;
+
+export const shapeMetadataProductFields = z.object(jobRecordMetadataFields).pick({
+  productId: true,
+  productName: true,
+  srsId: true,
+  srsName: true,
+  producerName: true,
+  productionSystem: true,
+  productionSystemVersion: true,
+  productionDate: true,
+}).shape;
+
+export const partsSummaryFields = z.object(jobRecordMetadataFields).pick({
+  imagingTimeBeginUTC: true,
+  imagingTimeEndUTC: true,
+  minResolutionMeter: true,
+  maxResolutionMeter: true,
+  maxAbsoluteAccuracyCEP90: true,
+  maxAbsoluteAccuracyLEP90: true,
+  maxAbsoluteAccuracySEP90: true,
+  maxRelativeAccuracyCEP90: true,
+  maxRelativeAccuracyLEP90: true,
+  maxRelativeAccuracySEP90: true,
+  sensors: true,
+}).shape;
+
+export const partFields = {
+  partId: partIdSchema,
+  description: descriptionSchema,
+  countries: regionSchema,
+  cities: citiesSchema,
+  inliersAmt: inliersAmtSchema,
+  accAlg: accAlgSchema,
+  mean: meanSchema,
+  std: stdSchema,
+};
+
+export const catalogFields = {
+  id: recordIdSchema,
+  productVersion: productVersionSchema,
+  productStatus: productStatusSchema,
+  type: recordTypeSchema,
+  links: linksSchema.optional(),
+  insertDateUTC: insertDateUTCSchema,
+  updateDateUTC: updateDateUTCSchema,
+};
+
+export const shapeMetadataFields = {
+  ...shapeMetadataProductFields,
+  ...partsSummaryFields,
+  ...partFields,
+};
+
+export const catalogRecordResponseFields = {
+  ...jobRecordMetadataFields,
+  ...catalogFields,
+};
