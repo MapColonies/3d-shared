@@ -38,3 +38,5 @@ Each group picks the fields that come from one source.
 2. If it is a record field, add it to `jobRecordMetadataFields` in its place, and pick it in the group of its source.
 3. If it comes from the ShapeMetadata, add its column to `SHAPE_METADATA_COLUMNS`.
 4. Run `npm run generate:openapi` and `npm test`.
+
+The field definitions follow the Confluence pages "3D Record CSW Data" and "3D Record Parts (WFS) Data".
