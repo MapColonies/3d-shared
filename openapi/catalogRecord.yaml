@@ -249,7 +249,7 @@ components:
     productionDate:
       type: string
       format: date-time
-      description: Production date of the product
+      description: Production date of the product, the latest production date of its parts
       example: 2025-03-01T00:00:00.000Z
     producerName:
       type: string
