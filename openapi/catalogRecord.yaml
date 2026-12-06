@@ -145,12 +145,25 @@ components:
                   anyOf:
                     - type: array
                       items:
-                        type: number
+                        anyOf:
+                          - type: number
+                            minimum: -180
+                            maximum: 180
+                          - type: number
+                            minimum: -90
+                            maximum: 90
                       minItems: 2
                       maxItems: 2
                     - type: array
                       items:
-                        type: number
+                        anyOf:
+                          - type: number
+                            minimum: -180
+                            maximum: 180
+                          - type: number
+                            minimum: -90
+                            maximum: 90
+                          - type: number
                       minItems: 3
                       maxItems: 3
                 minItems: 4
@@ -173,12 +186,25 @@ components:
                     anyOf:
                       - type: array
                         items:
-                          type: number
+                          anyOf:
+                            - type: number
+                              minimum: -180
+                              maximum: 180
+                            - type: number
+                              minimum: -90
+                              maximum: 90
                         minItems: 2
                         maxItems: 2
                       - type: array
                         items:
-                          type: number
+                          anyOf:
+                            - type: number
+                              minimum: -180
+                              maximum: 180
+                            - type: number
+                              minimum: -90
+                              maximum: 90
+                            - type: number
                         minItems: 3
                         maxItems: 3
                   minItems: 4

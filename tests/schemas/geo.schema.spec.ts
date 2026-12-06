@@ -135,5 +135,39 @@ describe('geo.schema', () => {
     it('should reject fewer than four numbers', () => {
       expect(bboxSchema.safeParse([10.45, 20.48, 10.46]).success).toBe(false);
     });
+
+    it.each([[[-181, 20, 10, 21]], [[10, -91, 11, 21]], [[10, 20, 181, 21]], [[10, 20, 11, 91]]])(
+      'should reject the bbox %o outside the longitude and latitude ranges',
+      (bbox) => {
+        expect(bboxSchema.safeParse(bbox).success).toBe(false);
+      }
+    );
+  });
+});
+
+describe('geometrySchema coordinates', () => {
+  const square = (lon: number, lat: number): unknown => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [lon, lat],
+        [lon + 1, lat],
+        [lon + 1, lat + 1],
+        [lon, lat],
+      ],
+    ],
+  });
+
+  it('should accept WGS84 coordinates', () => {
+    expect(geometrySchema.safeParse(square(10, 20)).success).toBe(true);
+  });
+
+  it.each([
+    [180.5, 20],
+    [-181, 20],
+    [10, 90.5],
+    [10, -91],
+  ])('should reject the coordinate (%d, %d)', (lon, lat) => {
+    expect(geometrySchema.safeParse(square(lon, lat)).success).toBe(false);
   });
 });
