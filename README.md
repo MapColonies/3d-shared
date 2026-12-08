@@ -27,6 +27,7 @@ Each group picks the fields that come from one source.
 |---|---|
 | `payloadFields` | the ingestion request (client) |
 | `productShapefileFields` | Product.shp: its polygon (footprint), the product attributes and the summary of its parts |
+| `tilesetFields` | the model's tileset.json |
 | `catalogFields` | filled by the catalog |
 
 `partFields` are the fields of one ShapeMetadata row, one row per part with its polygon (`footprint`), stored in the parts table. Each row has its own

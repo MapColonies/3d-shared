@@ -225,6 +225,12 @@ components:
               - 20.62
             - - 10.28
               - 20.6
+    tilesVersion:
+      type: string
+      pattern: ^[1-9][0-9]*(\.[0-9]+)+$
+      description: 3D Tiles version of the model, the asset.version of its
+        tileset.json (1.0 or above)
+      example: "1.0"
     srsId:
       type: string
       minLength: 1
@@ -364,6 +370,8 @@ components:
           $ref: "#/components/schemas/sensors"
         footprint:
           $ref: "#/components/schemas/footprint"
+        tilesVersion:
+          $ref: "#/components/schemas/tilesVersion"
         srsId:
           $ref: "#/components/schemas/srsId"
         srsName:
@@ -404,6 +412,7 @@ components:
         - maxAbsoluteAccuracyLEP90
         - sensors
         - footprint
+        - tilesVersion
         - srsId
         - srsName
         - productionSystem

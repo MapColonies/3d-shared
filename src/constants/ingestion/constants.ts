@@ -11,6 +11,9 @@ export const INGESTION_VALIDATIONS = {
   productionSystemVersion: {
     maxLength: 20,
   },
+  tilesVersion: {
+    pattern: '^[1-9][0-9]*(\\.[0-9]+)+$',
+  },
   resolutionMeter: {
     min: 0.01,
     max: 8000,
@@ -40,6 +43,7 @@ export const VALIDATION_MESSAGES = {
   productId: 'must start with a letter and contain only letters, numbers and underscores',
   srsId: 'must be a valid EPSG code',
   classification: 'must be a number between 0 and 100',
+  tilesVersion: 'must be a 3D Tiles version of 1.0 or above',
 } as const;
 
 export const PRODUCT_SHAPEFILE_COLUMNS = {
