@@ -9,7 +9,7 @@ import type {
   UploadFilesTask,
   ValidateShapefilesTask,
 } from '../ingestion/task.type';
-import type { DeleteFilesTask, ModelTask } from './task.type';
+import type { DeleteFilesTask, ModelTask } from '../deletion/task.type';
 
 type Metadata = Record<string, unknown>;
 
