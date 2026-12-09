@@ -255,35 +255,29 @@ export const jobRecordMetadataFields = {
 };
 
 export const payloadFields = z.object(jobRecordMetadataFields).pick({
-  productName: true,
   productType: true,
   productSubType: true,
   description: true,
   keywords: true,
   classification: true,
   region: true,
-  srsId: true,
-  srsName: true,
-  producerName: true,
 }).shape;
 
 export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
   footprint: true,
-}).shape;
-
-export const shapeMetadataProductFields = z.object(jobRecordMetadataFields).pick({
   productId: true,
+  productName: true,
+  srsId: true,
+  srsName: true,
+  producerName: true,
   productionSystem: true,
   productionSystemVersion: true,
-  maxAbsoluteAccuracyCEP90: true,
-}).shape;
-
-export const partsSummaryFields = z.object(jobRecordMetadataFields).pick({
   productionTimeUTC: true,
   imagingTimeBeginUTC: true,
   imagingTimeEndUTC: true,
   minResolutionMeter: true,
   maxResolutionMeter: true,
+  maxAbsoluteAccuracyCEP90: true,
   maxAbsoluteAccuracyLEP90: true,
   maxAbsoluteAccuracySEP90: true,
   maxRelativeAccuracyCEP90: true,
@@ -292,10 +286,25 @@ export const partsSummaryFields = z.object(jobRecordMetadataFields).pick({
   sensors: true,
 }).shape;
 
+export const productAttributeFields = z.object(productShapefileFields).omit({ footprint: true }).shape;
+
 export const partFields = {
   partId: partIdSchema,
+  productId: productIdSchema,
   productName: productNameSchema,
   producerName: producerNameSchema,
+  productionTimeUTC: productionTimeUTCSchema,
+  imagingTimeBeginUTC: imagingTimeBeginUTCSchema,
+  imagingTimeEndUTC: imagingTimeEndUTCSchema,
+  minResolutionMeter: minResolutionMeterSchema,
+  maxResolutionMeter: maxResolutionMeterSchema,
+  maxAbsoluteAccuracyCEP90: maxAbsoluteAccuracyCEP90Schema,
+  maxAbsoluteAccuracyLEP90: maxAbsoluteAccuracyLEP90Schema,
+  maxAbsoluteAccuracySEP90: maxAbsoluteAccuracySEP90Schema,
+  maxRelativeAccuracyCEP90: maxRelativeAccuracyCEP90Schema,
+  maxRelativeAccuracyLEP90: maxRelativeAccuracyLEP90Schema,
+  maxRelativeAccuracySEP90: maxRelativeAccuracySEP90Schema,
+  sensors: sensorsSchema,
   countries: regionSchema,
   cities: citiesSchema,
   inliersAmt: inliersAmtSchema,
@@ -312,12 +321,6 @@ export const catalogFields = {
   links: linksSchema.optional(),
   insertDateUTC: insertDateUTCSchema,
   updateDateUTC: updateDateUTCSchema,
-};
-
-export const shapeMetadataFields = {
-  ...shapeMetadataProductFields,
-  ...partsSummaryFields,
-  ...partFields,
 };
 
 export const catalogRecordResponseFields = {

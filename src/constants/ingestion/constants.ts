@@ -42,9 +42,11 @@ export const VALIDATION_MESSAGES = {
   classification: 'must be a number between 0 and 100',
 } as const;
 
-export const SHAPE_METADATA_COLUMNS = {
+export const PRODUCT_SHAPEFILE_COLUMNS = {
   productId: { column: 'prodID', cell: 'text' },
   productName: { column: 'prodName', cell: 'text' },
+  srsId: { column: 'srsId', cell: 'text' },
+  srsName: { column: 'srsName', cell: 'text' },
   producerName: { column: 'producer', cell: 'text' },
   productionSystem: { column: 'prodSys', cell: 'text' },
   productionSystemVersion: { column: 'prodVer', cell: 'text' },
@@ -55,13 +57,31 @@ export const SHAPE_METADATA_COLUMNS = {
   maxResolutionMeter: { column: 'maxResM', cell: 'number' },
   maxAbsoluteAccuracyCEP90: { column: 'absCep90', cell: 'number' },
   maxAbsoluteAccuracyLEP90: { column: 'absLep90', cell: 'number' },
-  sensors: { column: 'sensors', cell: 'list' },
-  partId: { column: 'id', cell: 'number' },
-  countries: { column: 'countries', cell: 'list' },
   maxAbsoluteAccuracySEP90: { column: 'absSep90', cell: 'number' },
   maxRelativeAccuracyCEP90: { column: 'relCep90', cell: 'number' },
   maxRelativeAccuracyLEP90: { column: 'relLep90', cell: 'number' },
   maxRelativeAccuracySEP90: { column: 'relSep90', cell: 'number' },
+  sensors: { column: 'sensors', cell: 'list' },
+} as const;
+
+export const SHAPE_METADATA_COLUMNS = {
+  partId: { column: 'id', cell: 'number' },
+  productId: { column: 'prodID', cell: 'text' },
+  productName: { column: 'prodName', cell: 'text' },
+  producerName: { column: 'producer', cell: 'text' },
+  productionTimeUTC: { column: 'prodDate', cell: 'date' },
+  imagingTimeBeginUTC: { column: 'dateStart', cell: 'date' },
+  imagingTimeEndUTC: { column: 'dateEnd', cell: 'date' },
+  minResolutionMeter: { column: 'minResM', cell: 'number' },
+  maxResolutionMeter: { column: 'maxResM', cell: 'number' },
+  maxAbsoluteAccuracyCEP90: { column: 'absCep90', cell: 'number' },
+  maxAbsoluteAccuracyLEP90: { column: 'absLep90', cell: 'number' },
+  maxAbsoluteAccuracySEP90: { column: 'absSep90', cell: 'number' },
+  maxRelativeAccuracyCEP90: { column: 'relCep90', cell: 'number' },
+  maxRelativeAccuracyLEP90: { column: 'relLep90', cell: 'number' },
+  maxRelativeAccuracySEP90: { column: 'relSep90', cell: 'number' },
+  sensors: { column: 'sensors', cell: 'list' },
+  countries: { column: 'countries', cell: 'list' },
   cities: { column: 'cities', cell: 'list' },
   inliersAmt: { column: 'inliersAmt', cell: 'number' },
   accAlg: { column: 'accAlg', cell: 'text' },

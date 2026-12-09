@@ -1,14 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { extractShapeMetadataRow, extractShapeMetadataRows } from '../../src/utils/shapeMetadata';
-import { SHAPE_METADATA_COLUMNS } from '../../src/constants/ingestion';
-import { shapeMetadataFields } from '../../src/schemas/ingestion';
+import { extractProductShapefileRow, extractShapeMetadataRow, extractShapeMetadataRows } from '../../src/utils/shapeMetadata';
+import { PRODUCT_SHAPEFILE_COLUMNS, SHAPE_METADATA_COLUMNS } from '../../src/constants/ingestion';
+import { partFields, productAttributeFields } from '../../src/schemas/ingestion';
 
 const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  id: 1,
   prodID: 'PRD',
   prodName: 'sample',
   producer: 'ACME',
-  prodSys: 'sys',
-  prodVer: '1',
   prodDate: { year: 2025, month: 7, day: 10 },
   dateStart: { year: 2025, month: 7, day: 6 },
   dateEnd: { year: 2025, month: 7, day: 8 },
@@ -17,17 +16,15 @@ const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> =
   absCep90: 2.5,
   absLep90: 3,
   sensors: 'UAV, OTHER',
-  id: 1,
   countries: 'France',
   ...overrides,
 });
 
 const MANDATORY_FIELDS = [
+  'id',
   'prodID',
   'prodName',
   'producer',
-  'prodSys',
-  'prodVer',
   'prodDate',
   'dateStart',
   'dateEnd',
@@ -36,7 +33,6 @@ const MANDATORY_FIELDS = [
   'absCep90',
   'absLep90',
   'sensors',
-  'id',
   'countries',
 ];
 
@@ -47,15 +43,24 @@ const errorsOf = (properties: Record<string, unknown>): string[] => {
 
 const utcDay = (date: Date): Record<string, number> => ({ year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() });
 
-describe('SHAPE_METADATA_COLUMNS', () => {
-  it('should give every ShapeMetadata field exactly one column', () => {
-    expect(Object.keys(SHAPE_METADATA_COLUMNS).sort()).toEqual(Object.keys(shapeMetadataFields).sort());
+const columnMaps: { name: string; columnMap: Record<string, { column: string }>; fields: object }[] = [
+  { name: 'SHAPE_METADATA_COLUMNS', columnMap: SHAPE_METADATA_COLUMNS, fields: partFields },
+  { name: 'PRODUCT_SHAPEFILE_COLUMNS', columnMap: PRODUCT_SHAPEFILE_COLUMNS, fields: productAttributeFields },
+];
+
+describe.each(columnMaps)('$name', ({ columnMap, fields }) => {
+  it('should give every field exactly one column', () => {
+    expect(Object.keys(columnMap).sort()).toEqual(Object.keys(fields).sort());
   });
 
   it('should not read the same column twice', () => {
-    const columns = Object.values(SHAPE_METADATA_COLUMNS).map(({ column }) => column);
+    const columns = Object.values(columnMap).map(({ column }) => column);
 
     expect(new Set(columns).size).toBe(columns.length);
+  });
+
+  it('should fit every column in a shapefile attribute name (10 characters)', () => {
+    expect(Object.values(columnMap).filter(({ column }) => column.length > 10)).toEqual([]);
   });
 });
 
@@ -84,8 +89,6 @@ describe('extractShapeMetadataRow', () => {
           productId: 'PRD',
           productName: 'sample',
           producerName: 'ACME',
-          productionSystem: 'sys',
-          productionSystemVersion: '1',
           productionTimeUTC: '2025-07-10T00:00:00.000Z',
           imagingTimeBeginUTC: '2025-07-06T00:00:00.000Z',
           imagingTimeEndUTC: '2025-07-08T00:00:00.000Z',
@@ -150,7 +153,7 @@ describe('extractShapeMetadataRow', () => {
     });
   });
 
-  describe.each(['prodID', 'prodName', 'producer', 'prodSys', 'prodVer'])('mandatory text %s', (field) => {
+  describe.each(['prodID', 'prodName', 'producer'])('mandatory text %s', (field) => {
     it.each([{ value: undefined }, { value: null }, { value: '' }, { value: '   ' }])('should report $value as mandatory', ({ value }) => {
       expect(errorsOf(row({ [field]: value }))).toEqual([`ShapeMetadata: ${field} is mandatory`]);
     });
@@ -367,5 +370,96 @@ describe('extractShapeMetadataRows', () => {
 
   it('should reject an empty list of rows', () => {
     expect(extractShapeMetadataRows([])).toEqual({ success: false, errors: ['ShapeMetadata: must contain at least one row'] });
+  });
+
+  it('should accept rows whose prodID is the prodID of the Product', () => {
+    expect(extractShapeMetadataRows([row({ id: 1 }), row({ id: 2 })], 'PRD').success).toBe(true);
+  });
+
+  it('should reject a row whose prodID is not the prodID of the Product', () => {
+    expect(extractShapeMetadataRows([row({ id: 1 }), row({ id: 2, prodID: 'OTHER' })], 'PRD')).toEqual({
+      success: false,
+      errors: ['ShapeMetadata row 2: prodID must be PRD, the prodID of the Product'],
+    });
+  });
+});
+
+const productRow = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  prodID: 'PRD',
+  prodName: 'sample',
+  srsId: '4326',
+  srsName: 'WGS84GEO',
+  producer: 'ACME',
+  prodSys: 'sys',
+  prodVer: '1',
+  prodDate: { year: 2025, month: 7, day: 10 },
+  dateStart: { year: 2025, month: 7, day: 6 },
+  dateEnd: { year: 2025, month: 7, day: 8 },
+  minResM: 0.5,
+  maxResM: 1,
+  absCep90: 2.5,
+  absLep90: 3,
+  sensors: 'UAV, OTHER, UAV',
+  ...overrides,
+});
+
+const productErrorsOf = (properties: Record<string, unknown>): string[] => {
+  const result = extractProductShapefileRow(properties);
+  return result.success ? [] : result.errors;
+};
+
+describe('extractProductShapefileRow', () => {
+  it('should read the product attributes and the summary of its parts', () => {
+    expect(extractProductShapefileRow(productRow({ absSep90: 4, relCep90: 1, relLep90: 1.5, relSep90: 2 }))).toEqual({
+      success: true,
+      data: {
+        productId: 'PRD',
+        productName: 'sample',
+        srsId: '4326',
+        srsName: 'WGS84GEO',
+        producerName: 'ACME',
+        productionSystem: 'sys',
+        productionSystemVersion: '1',
+        productionTimeUTC: '2025-07-10T00:00:00.000Z',
+        imagingTimeBeginUTC: '2025-07-06T00:00:00.000Z',
+        imagingTimeEndUTC: '2025-07-08T00:00:00.000Z',
+        minResolutionMeter: 0.5,
+        maxResolutionMeter: 1,
+        maxAbsoluteAccuracyCEP90: 2.5,
+        maxAbsoluteAccuracyLEP90: 3,
+        maxAbsoluteAccuracySEP90: 4,
+        maxRelativeAccuracyCEP90: 1,
+        maxRelativeAccuracyLEP90: 1.5,
+        maxRelativeAccuracySEP90: 2,
+        sensors: ['UAV', 'OTHER'],
+      },
+    });
+  });
+
+  it('should report every mandatory attribute of an empty Product', () => {
+    const mandatory = ['prodID', 'prodName', 'srsId', 'srsName', 'producer', 'prodSys', 'prodVer', 'prodDate', 'dateStart', 'dateEnd'];
+
+    expect(productErrorsOf({})).toEqual(
+      [...mandatory, 'minResM', 'maxResM', 'absCep90', 'absLep90', 'sensors'].map((column) => `Product: ${column} is mandatory`)
+    );
+  });
+
+  it('should collapse repeated whitespace in the product name', () => {
+    expect(extractProductShapefileRow(productRow({ prodName: ' sample \t  north ' }))).toMatchObject({
+      success: true,
+      data: { productName: 'sample north' },
+    });
+  });
+
+  it.each(['EPSG:4326', '99999'])('should reject the srsId %o', (srsId) => {
+    expect(productErrorsOf(productRow({ srsId }))).toEqual(['Product: srsId must be a valid EPSG code']);
+  });
+
+  it('should reject a production system version longer than 20 characters', () => {
+    expect(productErrorsOf(productRow({ prodVer: '1'.repeat(21) }))).toEqual([expect.stringMatching(/^Product: prodVer /)]);
+  });
+
+  it('should reject a summary whose minimum resolution is greater than its maximum', () => {
+    expect(productErrorsOf(productRow({ minResM: 3, maxResM: 1 }))).toEqual(['Product: minResM must not be greater than the maximum resolution']);
   });
 });
