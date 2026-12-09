@@ -48,7 +48,7 @@ export const SHAPE_METADATA_COLUMNS = {
   producerName: { column: 'producer', cell: 'text' },
   productionSystem: { column: 'prodSys', cell: 'text' },
   productionSystemVersion: { column: 'prodVer', cell: 'text' },
-  productionDate: { column: 'prodDate', cell: 'date' },
+  productionTimeUTC: { column: 'prodDate', cell: 'date' },
   imagingTimeBeginUTC: { column: 'dateStart', cell: 'date' },
   imagingTimeEndUTC: { column: 'dateEnd', cell: 'date' },
   minResolutionMeter: { column: 'minResM', cell: 'number' },

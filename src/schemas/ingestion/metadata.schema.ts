@@ -161,9 +161,9 @@ export const productionSystemVersionSchema = textSchema
   .describe('Version of the production system')
   .openapi('productionSystemVersion', { example: '7.8' });
 
-export const productionDateSchema = dateTimeSchema
-  .describe('Production date of the product, the latest production date of its parts')
-  .openapi('productionDate', { example: '2025-03-01T00:00:00.000Z' });
+export const productionTimeUTCSchema = dateTimeSchema
+  .describe('Production time (UTC) of the product')
+  .openapi('productionTimeUTC', { example: '2025-03-01T00:00:00.000Z' });
 
 export const keywordsSchema = z.string().nullish().describe('Keywords of the product').openapi('keywords', { example: 'sample, city' });
 
@@ -250,7 +250,7 @@ export const jobRecordMetadataFields = {
   srsName: srsNameSchema,
   productionSystem: productionSystemSchema,
   productionSystemVersion: productionSystemVersionSchema,
-  productionDate: productionDateSchema,
+  productionTimeUTC: productionTimeUTCSchema,
   producerName: producerNameSchema,
 };
 
@@ -279,7 +279,7 @@ export const shapeMetadataProductFields = z.object(jobRecordMetadataFields).pick
 }).shape;
 
 export const partsSummaryFields = z.object(jobRecordMetadataFields).pick({
-  productionDate: true,
+  productionTimeUTC: true,
   imagingTimeBeginUTC: true,
   imagingTimeEndUTC: true,
   minResolutionMeter: true,

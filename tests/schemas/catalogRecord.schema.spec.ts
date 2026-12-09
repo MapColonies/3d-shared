@@ -35,7 +35,7 @@ const metadata = {
   classification: '5',
   productionSystem: 'sys',
   productionSystemVersion: '1.0',
-  productionDate: '2025-03-01T00:00:00.000Z',
+  productionTimeUTC: '2025-03-01T00:00:00.000Z',
   producerName: 'ACME',
 };
 

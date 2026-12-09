@@ -246,10 +246,10 @@ components:
       maxLength: 20
       description: Version of the production system
       example: "7.8"
-    productionDate:
+    productionTimeUTC:
       type: string
       format: date-time
-      description: Production date of the product, the latest production date of its parts
+      description: Production time (UTC) of the product
       example: 2025-03-01T00:00:00.000Z
     producerName:
       type: string
@@ -372,8 +372,8 @@ components:
           $ref: "#/components/schemas/productionSystem"
         productionSystemVersion:
           $ref: "#/components/schemas/productionSystemVersion"
-        productionDate:
-          $ref: "#/components/schemas/productionDate"
+        productionTimeUTC:
+          $ref: "#/components/schemas/productionTimeUTC"
         producerName:
           $ref: "#/components/schemas/producerName"
         id:
@@ -408,7 +408,7 @@ components:
         - srsName
         - productionSystem
         - productionSystemVersion
-        - productionDate
+        - productionTimeUTC
         - producerName
         - id
         - productVersion
