@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickEnum } from '../../src/utils/typeUtils';
+import { pickEnum } from '../../src/utils/helpers';
 
 describe('pickEnum', () => {
   const source = { first: 'a', second: 'b', third: 'c' } as const;

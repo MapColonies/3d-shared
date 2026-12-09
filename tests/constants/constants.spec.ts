@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Layer3DProductTypes, LAYER_3D_PRODUCT_TYPE_LIST } from '../../src/constants/core';
+import { JOB_TYPES, Layer3DProductTypes, LAYER_3D_PRODUCT_TYPE_LIST, STAGE_TYPES, STORAGE_PROVIDERS } from '../../src/constants/core';
 import { INGESTION_VALIDATIONS } from '../../src/constants/ingestion';
 
 describe('core constants', () => {
@@ -24,5 +24,19 @@ describe('INGESTION_VALIDATIONS', () => {
   it('should require at least one sensor and one region', () => {
     expect(INGESTION_VALIDATIONS.sensors.minItems).toBeGreaterThanOrEqual(1);
     expect(INGESTION_VALIDATIONS.region.minItems).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('jobnik constants', () => {
+  it('should name the 3D jobs', () => {
+    expect(JOB_TYPES).toEqual({ ingestion: '3D-Ingestion', delete: '3D-Delete' });
+  });
+
+  it('should define the 9 unique stage types', () => {
+    expect(new Set(Object.values(STAGE_TYPES)).size).toBe(9);
+  });
+
+  it('should support the FS and S3 storage providers', () => {
+    expect(Object.values(STORAGE_PROVIDERS)).toEqual(['FS', 'S3']);
   });
 });

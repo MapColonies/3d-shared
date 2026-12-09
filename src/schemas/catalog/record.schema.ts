@@ -1,13 +1,14 @@
-import { jobRecordMetadataSchema } from '../jobnik/tasks.schema';
+import { jobRecordMetadataSchema } from '../ingestion/task.schema';
 import {
-  insertDateSchema,
+  insertDateUTCSchema,
   linksSchema,
   productStatusSchema,
   productVersionSchema,
   recordIdSchema,
   recordTypeSchema,
   refineRecordRanges,
-} from './fields.schema';
+  updateDateUTCSchema,
+} from '../ingestion/metadata.schema';
 
 export const catalogRecordResponseSchema = jobRecordMetadataSchema
   .innerType()
@@ -17,7 +18,8 @@ export const catalogRecordResponseSchema = jobRecordMetadataSchema
     productStatus: productStatusSchema,
     type: recordTypeSchema,
     links: linksSchema.optional(),
-    insertDate: insertDateSchema,
+    insertDateUTC: insertDateUTCSchema,
+    updateDateUTC: updateDateUTCSchema,
   })
   .strict()
   .superRefine(refineRecordRanges)

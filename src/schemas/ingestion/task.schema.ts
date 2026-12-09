@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { STORAGE_PROVIDERS } from '../../constants/jobnik';
+import { relativePathSchema } from '../core/file.schema';
+import { modelIdSchema } from '../core/job.schema';
 import {
   footprintSchema,
   imagingTimeBeginUTCSchema,
@@ -22,9 +23,8 @@ import {
   sensorsSchema,
   srsIdSchema,
   srsNameSchema,
-} from '../catalog/fields.schema';
-import { ingestion3DPayloadSchema } from '../ingestion/payloads.schema';
-import { modelIdSchema, relativePathSchema } from './common.schema';
+} from './metadata.schema';
+import { ingestion3DPayloadSchema } from './payload.schema';
 
 export const validateShapefilesTaskSchema = z.object({
   modelId: modelIdSchema,
@@ -43,11 +43,6 @@ export const planUploadTaskSchema = z.object({
 
 export const uploadFilesTaskSchema = planUploadTaskSchema.extend({
   keys: z.array(relativePathSchema).min(1),
-});
-
-export const deleteFilesTaskSchema = z.object({
-  storageProvider: z.nativeEnum(STORAGE_PROVIDERS),
-  paths: z.array(relativePathSchema).min(1),
 });
 
 export const insertPartsTaskSchema = z.object({
@@ -86,8 +81,4 @@ export const insertRecordTaskSchema = z.object({
   modelId: modelIdSchema,
   tilesetFilename: z.string().trim().min(1),
   metadata: jobRecordMetadataSchema,
-});
-
-export const modelTaskSchema = z.object({
-  modelId: modelIdSchema,
 });

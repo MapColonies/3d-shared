@@ -1,5 +1,5 @@
 import { shapeMetadataRowSchema } from '../schemas/ingestion/shapeMetadata.schema';
-import type { ShapeMetadataResult, ShapeMetadataRow } from '../types/ingestion/types';
+import type { ShapeMetadataResult, ShapeMetadataRow } from '../types/ingestion/shapeMetadata';
 
 const toErrors = (prefix: string, issues: { path: (string | number)[]; message: string }[]): string[] =>
   issues.map((issue) => `${prefix}: ${issue.path.join('.')} ${issue.message}`);

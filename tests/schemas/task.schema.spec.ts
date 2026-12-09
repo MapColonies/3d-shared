@@ -9,8 +9,8 @@ import {
   planUploadTaskSchema,
   uploadFilesTaskSchema,
   validateShapefilesTaskSchema,
-} from '../../src/schemas/jobnik';
-import { relativePathSchema } from '../../src/schemas/jobnik/common.schema';
+} from '../../src/schemas';
+import { relativePathSchema } from '../../src/schemas/core/file.schema';
 
 const modelId = '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10';
 

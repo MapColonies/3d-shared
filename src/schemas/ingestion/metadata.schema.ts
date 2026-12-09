@@ -197,6 +197,10 @@ export const linksSchema = z
     example: [{ name: 'tileset', protocol: '3D_LAYER', url: 'https://nginx-s3/0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10/tileset.json' }],
   });
 
-export const insertDateSchema = dateTimeSchema
+export const insertDateUTCSchema = dateTimeSchema
   .describe('Date (UTC) the record was added to the catalog')
-  .openapi('insertDate', { example: '2025-03-02T00:00:00.000Z' });
+  .openapi('insertDateUTC', { example: '2025-03-02T00:00:00.000Z' });
+
+export const updateDateUTCSchema = dateTimeSchema
+  .describe('Date (UTC) the record was last updated in the catalog')
+  .openapi('updateDateUTC', { example: '2025-03-05T00:00:00.000Z' });
