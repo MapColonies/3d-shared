@@ -286,11 +286,16 @@ components:
         - name: tileset
           protocol: 3D_LAYER
           url: https://nginx-s3/0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10/tileset.json
-    insertDate:
+    insertDateUTC:
       type: string
       format: date-time
       description: Date (UTC) the record was added to the catalog
       example: 2025-03-02T00:00:00.000Z
+    updateDateUTC:
+      type: string
+      format: date-time
+      description: Date (UTC) the record was last updated in the catalog
+      example: 2025-03-05T00:00:00.000Z
     catalogRecordResponse:
       type: object
       properties:
@@ -356,8 +361,10 @@ components:
           $ref: "#/components/schemas/type"
         links:
           $ref: "#/components/schemas/links"
-        insertDate:
-          $ref: "#/components/schemas/insertDate"
+        insertDateUTC:
+          $ref: "#/components/schemas/insertDateUTC"
+        updateDateUTC:
+          $ref: "#/components/schemas/updateDateUTC"
       required:
         - productType
         - classification
@@ -382,6 +389,7 @@ components:
         - productVersion
         - productStatus
         - type
-        - insertDate
+        - insertDateUTC
+        - updateDateUTC
       additionalProperties: false
   parameters: {}

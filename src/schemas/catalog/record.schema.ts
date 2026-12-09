@@ -1,12 +1,13 @@
 import { jobRecordMetadataSchema } from '../ingestion/task.schema';
 import {
-  insertDateSchema,
+  insertDateUTCSchema,
   linksSchema,
   productStatusSchema,
   productVersionSchema,
   recordIdSchema,
   recordTypeSchema,
   refineRecordRanges,
+  updateDateUTCSchema,
 } from '../ingestion/metadata.schema';
 
 export const catalogRecordResponseSchema = jobRecordMetadataSchema
@@ -17,7 +18,8 @@ export const catalogRecordResponseSchema = jobRecordMetadataSchema
     productStatus: productStatusSchema,
     type: recordTypeSchema,
     links: linksSchema.optional(),
-    insertDate: insertDateSchema,
+    insertDateUTC: insertDateUTCSchema,
+    updateDateUTC: updateDateUTCSchema,
   })
   .strict()
   .superRefine(refineRecordRanges)

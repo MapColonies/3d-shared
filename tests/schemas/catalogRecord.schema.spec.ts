@@ -120,7 +120,8 @@ describe('catalogRecordResponseSchema', () => {
     productStatus: 'UNPUBLISHED',
     type: 'RECORD_3D',
     links: [{ name: 'tileset', protocol: '3D_LAYER', url: 'https://nginx-s3/0b2f7f8e/tileset.json' }],
-    insertDate: '2025-03-02T00:00:00.000Z',
+    insertDateUTC: '2025-03-02T00:00:00.000Z',
+    updateDateUTC: '2025-03-05T00:00:00.000Z',
   };
 
   it('should accept a full catalog record', () => {
@@ -131,9 +132,12 @@ describe('catalogRecordResponseSchema', () => {
     expect(catalogRecordResponseSchema.safeParse(omit(record, 'links')).success).toBe(true);
   });
 
-  it.each(['id', 'productId', 'productVersion', 'productStatus', 'type', 'insertDate'])('should reject a record without %s', (field) => {
-    expect(catalogRecordResponseSchema.safeParse(omit(record, field)).success).toBe(false);
-  });
+  it.each(['id', 'productId', 'productVersion', 'productStatus', 'type', 'insertDateUTC', 'updateDateUTC'])(
+    'should reject a record without %s',
+    (field) => {
+      expect(catalogRecordResponseSchema.safeParse(omit(record, field)).success).toBe(false);
+    }
+  );
 
   it.each([
     ['productVersion', 0],
