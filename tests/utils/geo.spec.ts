@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isEpsgCode } from '../../src/utils/geo.utils';
+import { isEpsgCode } from '../../src/utils/geo';
 
 describe('isEpsgCode', () => {
   it.each(['4326', '2039', '3857'])('should accept the EPSG code %o', (code) => {

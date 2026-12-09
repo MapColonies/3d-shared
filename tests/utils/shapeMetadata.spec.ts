@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { extractShapeMetadataRow, extractShapeMetadataRows } from '../../src/utils/shapeMetadata.utils';
+import { extractShapeMetadataRow, extractShapeMetadataRows } from '../../src/utils/shapeMetadata';
 import { SHAPE_METADATA_FIELDS } from '../../src/constants/ingestion/shapeMetadata';
 
 const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({

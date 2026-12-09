@@ -1,2 +1,2 @@
-export * from './helpers.utils';
-export * from './shapeMetadata.utils';
+export * from './helpers';
+export * from './shapeMetadata';

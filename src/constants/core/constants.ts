@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { ProductType } from '@map-colonies/types';
-import { pickEnum } from '../../utils/helpers.utils';
+import { pickEnum } from '../../utils/helpers';
 
 export const Layer3DProductTypes = pickEnum(ProductType, [
   'PHOTO_REALISTIC',

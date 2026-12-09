@@ -1,15 +1,8 @@
 import type { z } from 'zod';
 import type { JOB_TYPES, STAGE_TYPES } from '../../constants/core';
 import type { jobDataSchema } from '../../schemas/core/job.schema';
-import type {
-  Extract3tzTask,
-  InsertPartsTask,
-  InsertRecordTask,
-  PlanUploadTask,
-  UploadFilesTask,
-  ValidateShapefilesTask,
-} from '../ingestion/task.type';
-import type { DeleteFilesTask, ModelTask } from '../deletion/task.type';
+import type { Extract3tzTask, InsertPartsTask, InsertRecordTask, PlanUploadTask, UploadFilesTask, ValidateShapefilesTask } from '../ingestion/task';
+import type { DeleteFilesTask, ModelTask } from '../deletion/task';
 
 type Metadata = Record<string, unknown>;
 

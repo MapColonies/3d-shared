@@ -1,1 +1,1 @@
-export * from './record.type';
+export * from './record';

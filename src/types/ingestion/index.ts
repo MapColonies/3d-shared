@@ -1,3 +1,3 @@
-export * from './payload.type';
-export * from './shapeMetadata.type';
-export * from './task.type';
+export * from './payload';
+export * from './shapeMetadata';
+export * from './task';

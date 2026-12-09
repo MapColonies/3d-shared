@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { INGESTION_VALIDATIONS } from '../../constants/ingestion';
 import { VALIDATION_MESSAGES } from '../../constants/ingestion/messages';
-import { isEpsgCode } from '../../utils/geo.utils';
-import { simplifyProductName } from '../../utils/layer.utils';
+import { isEpsgCode } from '../../utils/geo';
+import { simplifyProductName } from '../../utils/layer';
 
 const { maxLength: PRODUCT_NAME_MAX_LENGTH } = INGESTION_VALIDATIONS.productName;
 
