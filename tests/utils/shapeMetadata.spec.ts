@@ -1,7 +1,27 @@
 import { describe, it, expect } from 'vitest';
 import { extractProductShapefileRow, extractShapeMetadataRow, extractShapeMetadataRows } from '../../src/utils/shapeMetadata';
 import { PRODUCT_SHAPEFILE_COLUMNS, SHAPE_METADATA_COLUMNS } from '../../src/constants/ingestion';
-import { partFields, productAttributeFields } from '../../src/schemas/ingestion';
+import { partFields, productShapefileFields } from '../../src/schemas/ingestion';
+
+const POLYGON = {
+  type: 'Polygon',
+  coordinates: [
+    [
+      [2.33, 48.85],
+      [2.35, 48.85],
+      [2.35, 48.87],
+      [2.33, 48.87],
+      [2.33, 48.85],
+    ],
+  ],
+};
+
+const feature = (properties: Record<string, unknown> | null): { geometry: unknown; properties: Record<string, unknown> | null } => ({
+  geometry: POLYGON,
+  properties,
+});
+
+const extractRow = (properties: Record<string, unknown>): ReturnType<typeof extractShapeMetadataRow> => extractShapeMetadataRow(feature(properties));
 
 const row = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   id: 1,
@@ -37,7 +57,7 @@ const MANDATORY_FIELDS = [
 ];
 
 const errorsOf = (properties: Record<string, unknown>): string[] => {
-  const result = extractShapeMetadataRow(properties);
+  const result = extractRow(properties);
   return result.success ? [] : result.errors;
 };
 
@@ -45,12 +65,16 @@ const utcDay = (date: Date): Record<string, number> => ({ year: date.getUTCFullY
 
 const columnMaps: { name: string; columnMap: Record<string, { column: string }>; fields: object }[] = [
   { name: 'SHAPE_METADATA_COLUMNS', columnMap: SHAPE_METADATA_COLUMNS, fields: partFields },
-  { name: 'PRODUCT_SHAPEFILE_COLUMNS', columnMap: PRODUCT_SHAPEFILE_COLUMNS, fields: productAttributeFields },
+  { name: 'PRODUCT_SHAPEFILE_COLUMNS', columnMap: PRODUCT_SHAPEFILE_COLUMNS, fields: productShapefileFields },
 ];
 
 describe.each(columnMaps)('$name', ({ columnMap, fields }) => {
-  it('should give every field exactly one column', () => {
-    expect(Object.keys(columnMap).sort()).toEqual(Object.keys(fields).sort());
+  it('should give every field but the footprint exactly one column', () => {
+    expect(Object.keys(columnMap).sort()).toEqual(
+      Object.keys(fields)
+        .filter((field) => field !== 'footprint')
+        .sort()
+    );
   });
 
   it('should not read the same column twice', () => {
@@ -67,7 +91,7 @@ describe.each(columnMaps)('$name', ({ columnMap, fields }) => {
 describe('extractShapeMetadataRow', () => {
   describe('row', () => {
     it('should read a full row into the model property names', () => {
-      const result = extractShapeMetadataRow(
+      const result = extractRow(
         row({
           absSep90: 4,
           relCep90: 1,
@@ -108,6 +132,7 @@ describe('extractShapeMetadataRow', () => {
           accAlg: 'alg',
           mean: 0.1,
           std: 0.02,
+          footprint: POLYGON,
         },
       });
     });
@@ -117,7 +142,7 @@ describe('extractShapeMetadataRow', () => {
     });
 
     it('should drop properties that are not part of the metadata', () => {
-      const result = extractShapeMetadataRow(
+      const result = extractRow(
         row(
           Object.fromEntries([
             ['Shape_Area', 12.5],
@@ -132,7 +157,7 @@ describe('extractShapeMetadataRow', () => {
     });
 
     it('should leave every optional attribute undefined when absent, null or blank', () => {
-      const result = extractShapeMetadataRow(
+      const result = extractRow(
         row({ absSep90: undefined, relCep90: null, relLep90: '', relSep90: '  ', cities: '', inliersAmt: null, accAlg: '', std: null })
       );
 
@@ -165,7 +190,7 @@ describe('extractShapeMetadataRow', () => {
 
   describe('text', () => {
     it('should trim text', () => {
-      expect(extractShapeMetadataRow(row({ prodID: ' PRD ', accAlg: ' alg ' }))).toMatchObject({
+      expect(extractRow(row({ prodID: ' PRD ', accAlg: ' alg ' }))).toMatchObject({
         success: true,
         data: { productId: 'PRD', accAlg: 'alg' },
       });
@@ -174,11 +199,11 @@ describe('extractShapeMetadataRow', () => {
     it('should accept a product name of exactly the allowed length, after trimming', () => {
       const name = 'a'.repeat(120);
 
-      expect(extractShapeMetadataRow(row({ prodName: ` ${name} ` }))).toMatchObject({ success: true, data: { productName: name } });
+      expect(extractRow(row({ prodName: ` ${name} ` }))).toMatchObject({ success: true, data: { productName: name } });
     });
 
     it('should collapse repeated whitespace in the product name', () => {
-      expect(extractShapeMetadataRow(row({ prodName: ' sample \t  north ' }))).toMatchObject({
+      expect(extractRow(row({ prodName: ' sample \t  north ' }))).toMatchObject({
         success: true,
         data: { productName: 'sample north' },
       });
@@ -191,7 +216,7 @@ describe('extractShapeMetadataRow', () => {
     it('should check the product name length after collapsing whitespace', () => {
       const name = `${'a'.repeat(60)}   ${'a'.repeat(59)}`;
 
-      expect(extractShapeMetadataRow(row({ prodName: name }))).toMatchObject({
+      expect(extractRow(row({ prodName: name }))).toMatchObject({
         success: true,
         data: { productName: `${'a'.repeat(60)} ${'a'.repeat(59)}` },
       });
@@ -238,7 +263,7 @@ describe('extractShapeMetadataRow', () => {
       ['relSep90', 0],
       ['relSep90', 999],
     ])('should accept %s at the edge of the allowed range (%d)', (field, value) => {
-      expect(extractShapeMetadataRow(row({ [field]: value })).success).toBe(true);
+      expect(extractRow(row({ [field]: value })).success).toBe(true);
     });
 
     it.each([
@@ -259,7 +284,7 @@ describe('extractShapeMetadataRow', () => {
     });
 
     it.each([0, 7])('should accept the part id %d', (id) => {
-      expect(extractShapeMetadataRow(row({ id }))).toMatchObject({ success: true, data: { partId: id } });
+      expect(extractRow(row({ id }))).toMatchObject({ success: true, data: { partId: id } });
     });
 
     it.each([-1, 1.5])('should reject the part id %d', (id) => {
@@ -275,7 +300,7 @@ describe('extractShapeMetadataRow', () => {
     it.each([{ value: '2025-07-10T00:00:00.000Z' }, { value: new Date('2025-07-10T00:00:00.000Z') }, { value: { year: 2025, month: 7, day: 10 } }])(
       'should accept the date $value',
       ({ value }) => {
-        expect(extractShapeMetadataRow(row({ prodDate: value }))).toMatchObject({
+        expect(extractRow(row({ prodDate: value }))).toMatchObject({
           success: true,
           data: { productionTimeUTC: '2025-07-10T00:00:00.000Z' },
         });
@@ -296,7 +321,7 @@ describe('extractShapeMetadataRow', () => {
     });
 
     it('should accept an imaging end date of today (UTC)', () => {
-      expect(extractShapeMetadataRow(row({ dateEnd: utcDay(new Date()) })).success).toBe(true);
+      expect(extractRow(row({ dateEnd: utcDay(new Date()) })).success).toBe(true);
     });
 
     it('should reject an imaging end date later than today (UTC)', () => {
@@ -317,7 +342,7 @@ describe('extractShapeMetadataRow', () => {
     it('should accept a minimum equal to its maximum', () => {
       const sameDay = { year: 2025, month: 7, day: 8 };
 
-      expect(extractShapeMetadataRow(row({ minResM: 1, maxResM: 1, dateStart: sameDay, dateEnd: sameDay })).success).toBe(true);
+      expect(extractRow(row({ minResM: 1, maxResM: 1, dateStart: sameDay, dateEnd: sameDay })).success).toBe(true);
     });
   });
 
@@ -339,7 +364,7 @@ describe('extractShapeMetadataRow', () => {
       { value: 'A, A ,A', expected: ['A'] },
       { value: 'Texas,Paris,London,Paris,Texas,Texas', expected: ['Texas', 'Paris', 'London'] },
     ])('should split $value into $expected without repeats', ({ value, expected }) => {
-      expect(extractShapeMetadataRow(row({ [field]: value }))).toMatchObject({ success: true, data: { [field]: expected } });
+      expect(extractRow(row({ [field]: value }))).toMatchObject({ success: true, data: { [field]: expected } });
     });
   });
 
@@ -356,15 +381,35 @@ describe('extractShapeMetadataRow', () => {
 
 describe('extractShapeMetadataRows', () => {
   it('should read every row', () => {
-    const result = extractShapeMetadataRows([row({ id: 1 }), row({ id: 2 })]);
+    const result = extractShapeMetadataRows([row({ id: 1 }), row({ id: 2 })].map(feature));
 
     expect(result.success && result.data.map((part) => part.partId)).toEqual([1, 2]);
   });
 
   it('should report the errors of every invalid row with its row number', () => {
-    expect(extractShapeMetadataRows([row({ prodID: '' }), row(), row({ minResM: undefined })])).toEqual({
+    expect(extractShapeMetadataRows([row({ prodID: '' }), row(), row({ minResM: undefined })].map(feature))).toEqual({
       success: false,
       errors: ['ShapeMetadata row 1: prodID is mandatory', 'ShapeMetadata row 3: minResM is mandatory'],
+    });
+  });
+
+  it('should read the footprint of every part from its polygon', () => {
+    const result = extractShapeMetadataRows([row({ id: 1 })].map(feature));
+
+    expect(result.success && result.data[0]?.footprint).toEqual(POLYGON);
+  });
+
+  it('should reject a part whose polygon is not a polygon', () => {
+    expect(extractShapeMetadataRows([{ geometry: { type: 'Point', coordinates: [2.33, 48.85] }, properties: row() }])).toMatchObject({
+      success: false,
+      errors: [expect.stringMatching(/^ShapeMetadata row 1: geometry/)],
+    });
+  });
+
+  it('should report the mandatory attributes of a part without attributes', () => {
+    expect(extractShapeMetadataRows([feature(null)])).toMatchObject({
+      success: false,
+      errors: expect.arrayContaining(['ShapeMetadata row 1: id is mandatory', 'ShapeMetadata row 1: prodID is mandatory']) as unknown,
     });
   });
 
@@ -373,11 +418,11 @@ describe('extractShapeMetadataRows', () => {
   });
 
   it('should accept rows whose prodID is the prodID of the Product', () => {
-    expect(extractShapeMetadataRows([row({ id: 1 }), row({ id: 2 })], 'PRD').success).toBe(true);
+    expect(extractShapeMetadataRows([row({ id: 1 }), row({ id: 2 })].map(feature), 'PRD').success).toBe(true);
   });
 
   it('should reject a row whose prodID is not the prodID of the Product', () => {
-    expect(extractShapeMetadataRows([row({ id: 1 }), row({ id: 2, prodID: 'OTHER' })], 'PRD')).toEqual({
+    expect(extractShapeMetadataRows([row({ id: 1 }), row({ id: 2, prodID: 'OTHER' })].map(feature), 'PRD')).toEqual({
       success: false,
       errors: ['ShapeMetadata row 2: prodID must be PRD, the prodID of the Product'],
     });
@@ -404,13 +449,13 @@ const productRow = (overrides: Record<string, unknown> = {}): Record<string, unk
 });
 
 const productErrorsOf = (properties: Record<string, unknown>): string[] => {
-  const result = extractProductShapefileRow(properties);
+  const result = extractProductShapefileRow(feature(properties));
   return result.success ? [] : result.errors;
 };
 
 describe('extractProductShapefileRow', () => {
   it('should read the product attributes and the summary of its parts', () => {
-    expect(extractProductShapefileRow(productRow({ absSep90: 4, relCep90: 1, relLep90: 1.5, relSep90: 2 }))).toEqual({
+    expect(extractProductShapefileRow(feature(productRow({ absSep90: 4, relCep90: 1, relLep90: 1.5, relSep90: 2 })))).toEqual({
       success: true,
       data: {
         productId: 'PRD',
@@ -432,6 +477,7 @@ describe('extractProductShapefileRow', () => {
         maxRelativeAccuracyLEP90: 1.5,
         maxRelativeAccuracySEP90: 2,
         sensors: ['UAV', 'OTHER'],
+        footprint: POLYGON,
       },
     });
   });
@@ -445,9 +491,16 @@ describe('extractProductShapefileRow', () => {
   });
 
   it('should collapse repeated whitespace in the product name', () => {
-    expect(extractProductShapefileRow(productRow({ prodName: ' sample \t  north ' }))).toMatchObject({
+    expect(extractProductShapefileRow(feature(productRow({ prodName: ' sample \t  north ' })))).toMatchObject({
       success: true,
       data: { productName: 'sample north' },
+    });
+  });
+
+  it('should reject a Product whose polygon is not a polygon', () => {
+    expect(extractProductShapefileRow({ geometry: { type: 'Point', coordinates: [2.33, 48.85] }, properties: productRow() })).toMatchObject({
+      success: false,
+      errors: [expect.stringMatching(/^Product: geometry/)],
     });
   });
 

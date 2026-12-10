@@ -5,7 +5,7 @@ import {
   SHAPE_METADATA_LIST_SEPARATOR,
   VALIDATION_MESSAGES as MESSAGES,
 } from '../../constants/ingestion';
-import { partFields, productAttributeFields, refineRecordRanges } from './metadata.schema';
+import { partFields, productShapefileFields, refineRecordRanges } from './metadata.schema';
 
 type Cell = 'text' | 'number' | 'list' | 'date';
 
@@ -57,16 +57,26 @@ const columnSchema = (field: z.ZodTypeAny, cell: Cell): z.ZodTypeAny => {
   return field.isOptional() ? z.preprocess(blankToUndefined, schema.optional()) : schema;
 };
 
-const rowSchema = <Fields extends z.ZodRawShape>(
+type Columns<Fields> = Record<Exclude<keyof Fields, 'footprint'>, Column>;
+
+const featureSchema = <Fields extends z.ZodRawShape & { footprint: z.ZodTypeAny }>(
   fields: Fields,
-  columns: Record<keyof Fields, Column>
+  columns: Columns<Fields>
 ): z.ZodEffects<z.ZodObject<z.ZodRawShape>, z.output<z.ZodObject<Fields>>> => {
-  const entries = Object.entries(columns) as [keyof Fields & string, Column][];
+  const entries = Object.entries(columns) as [Exclude<keyof Fields, 'footprint'> & string, Column][];
+  const attributes = z.object(
+    Object.fromEntries(entries.map(([field, { column, cell }]) => [column, columnSchema(fields[field] as z.ZodTypeAny, cell)]))
+  );
   return z
-    .object(Object.fromEntries(entries.map(([field, { column, cell }]) => [column, columnSchema(fields[field] as z.ZodTypeAny, cell)])))
-    .transform((row) => Object.fromEntries(entries.map(([field, { column }]) => [field, row[column]])) as z.output<z.ZodObject<Fields>>);
+    .object({ geometry: fields.footprint, properties: z.preprocess((properties) => properties ?? {}, attributes) })
+    .transform(
+      ({ geometry, properties }) =>
+        ({ ...Object.fromEntries(entries.map(([field, { column }]) => [field, properties[column]])), footprint: geometry as unknown }) as z.output<
+          z.ZodObject<Fields>
+        >
+    );
 };
 
-export const productShapefileRowSchema = rowSchema(productAttributeFields, PRODUCT_SHAPEFILE_COLUMNS).superRefine(refineRecordRanges);
+export const productShapefileRowSchema = featureSchema(productShapefileFields, PRODUCT_SHAPEFILE_COLUMNS).superRefine(refineRecordRanges);
 
-export const shapeMetadataRowSchema = rowSchema(partFields, SHAPE_METADATA_COLUMNS).superRefine(refineRecordRanges);
+export const shapeMetadataRowSchema = featureSchema(partFields, SHAPE_METADATA_COLUMNS).superRefine(refineRecordRanges);

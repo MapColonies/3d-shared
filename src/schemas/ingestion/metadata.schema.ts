@@ -286,8 +286,6 @@ export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
   sensors: true,
 }).shape;
 
-export const productAttributeFields = z.object(productShapefileFields).omit({ footprint: true }).shape;
-
 export const partFields = {
   partId: partIdSchema,
   productId: productIdSchema,
@@ -311,6 +309,7 @@ export const partFields = {
   accAlg: accAlgSchema,
   mean: meanSchema,
   std: stdSchema,
+  footprint: footprintSchema,
 };
 
 export const catalogFields = {

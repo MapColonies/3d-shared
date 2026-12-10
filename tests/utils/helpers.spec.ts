@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { pickEnum, pickFields } from '../../src/utils/helpers';
-import { productAttributeFields } from '../../src/schemas/ingestion';
+import { productShapefileFields } from '../../src/schemas/ingestion';
 
 describe('pickEnum', () => {
   const source = { first: 'a', second: 'b', third: 'c' } as const;
@@ -28,6 +28,6 @@ describe('pickFields', () => {
   });
 
   it('should pick a group by its field names', () => {
-    expect(Object.keys(pickFields({ productId: 'PRD', partId: 3 }, productAttributeFields))).toEqual(Object.keys(productAttributeFields));
+    expect(Object.keys(pickFields({ productId: 'PRD', partId: 3 }, productShapefileFields))).toEqual(Object.keys(productShapefileFields));
   });
 });
