@@ -395,10 +395,17 @@ describe('extractShapeMetadataRows', () => {
     expect(result.success && result.data[0]?.footprint).toEqual(POLYGON);
   });
 
-  it('should reject a part whose polygon is not a polygon', () => {
+  it('should reject a part whose footprint is a MultiPolygon, a part is a single Polygon', () => {
+    expect(extractShapeMetadataRows([{ geometry: { type: 'MultiPolygon', coordinates: [POLYGON.coordinates] }, properties: row() }])).toMatchObject({
+      success: false,
+      errors: expect.arrayContaining(['ShapeMetadata row 1: geometry.type Invalid literal value, expected "Polygon"']) as unknown,
+    });
+  });
+
+  it('should reject a part whose footprint is not a Polygon', () => {
     expect(extractShapeMetadataRows([{ geometry: { type: 'Point', coordinates: [2.33, 48.85] }, properties: row() }])).toMatchObject({
       success: false,
-      errors: [expect.stringMatching(/^ShapeMetadata row 1: geometry/)],
+      errors: expect.arrayContaining(['ShapeMetadata row 1: geometry.type Invalid literal value, expected "Polygon"']) as unknown,
     });
   });
 
@@ -493,7 +500,16 @@ describe('extractProductShapefileRow', () => {
     });
   });
 
-  it('should reject a Product whose polygon is not a polygon', () => {
+  it('should accept a Product whose footprint is a MultiPolygon', () => {
+    expect(
+      extractProductShapefileRow({ geometry: { type: 'MultiPolygon', coordinates: [POLYGON.coordinates] }, properties: productRow() })
+    ).toMatchObject({
+      success: true,
+      data: { footprint: { type: 'MultiPolygon' } },
+    });
+  });
+
+  it('should reject a Product whose footprint is neither a Polygon nor a MultiPolygon', () => {
     expect(extractProductShapefileRow({ geometry: { type: 'Point', coordinates: [2.33, 48.85] }, properties: productRow() })).toMatchObject({
       success: false,
       errors: [expect.stringMatching(/^Product: geometry/)],

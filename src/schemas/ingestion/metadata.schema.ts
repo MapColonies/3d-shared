@@ -5,7 +5,7 @@ import { INGESTION_VALIDATIONS, VALIDATION_MESSAGES as MESSAGES } from '../../co
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../constants/core';
 import { isEpsgCode } from '../../utils/geo';
 import { simplifyProductName } from '../../utils/layer';
-import { geometrySchema } from '../core/geo.schema';
+import { geometrySchema, polygonSchema } from '../core/geo.schema';
 
 extendZodWithOpenApi(z);
 
@@ -213,6 +213,8 @@ export const updateDateUTCSchema = dateTimeSchema
   .describe('Date (UTC) the record was last updated in the catalog')
   .openapi('updateDateUTC', { example: '2025-03-05T00:00:00.000Z' });
 
+export const partFootprintSchema = polygonSchema.describe('Polygon of the part');
+
 export const partIdSchema = z.number().int(MESSAGES.integer).nonnegative(MESSAGES.integer).describe('Id of the part inside the product');
 
 export const citiesSchema = listSchema(INGESTION_VALIDATIONS.cities.minItems).optional().describe('Cities covered by the part');
@@ -309,7 +311,7 @@ export const partFields = {
   accAlg: accAlgSchema,
   mean: meanSchema,
   std: stdSchema,
-  footprint: footprintSchema,
+  footprint: partFootprintSchema,
 };
 
 export const catalogFields = {
