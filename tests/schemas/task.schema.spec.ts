@@ -30,13 +30,13 @@ const metadata = {
   productId: 'PRD',
   productName: 'sample',
   productType: '3DPhotoRealistic',
-  classification: 'abc123',
+  classification: '4',
   srsId: '4326',
   srsName: 'WGS84GEO',
   producerName: 'ACME',
   productionSystem: 'sys',
   productionSystemVersion: '1',
-  productionDate: '2025-07-10T00:00:00.000Z',
+  productionTimeUTC: '2025-07-10T00:00:00.000Z',
   imagingTimeBeginUTC: '2025-07-06T00:00:00.000Z',
   imagingTimeEndUTC: '2025-07-08T00:00:00.000Z',
   minResolutionMeter: 0.5,
@@ -130,7 +130,7 @@ describe('task schemas', () => {
   });
 
   it('should accept a production date with a time zone offset', () => {
-    expect(insertRecordTaskSchema.safeParse(insertRecord({ productionDate: '2025-07-10T00:00:00+03:00' })).success).toBe(true);
+    expect(insertRecordTaskSchema.safeParse(insertRecord({ productionTimeUTC: '2025-07-10T00:00:00+03:00' })).success).toBe(true);
   });
 
   it.each([

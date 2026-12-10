@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ingestion3DPayloadSchema, ingestion3DDeleteJobParamsSchema } from '../../src/schemas/ingestion/payload.schema';
+import { ingestion3DPayloadSchema } from '../../src/schemas/ingestion/payload.schema';
 import { LAYER_3D_PRODUCT_TYPE_LIST } from '../../src/constants/core';
 
 const validPayload = {
@@ -7,9 +7,11 @@ const validPayload = {
   productShapefilePath: '\\\\share\\models\\sample\\shape\\Product.shp',
   metadataShapefilePath: '\\\\share\\models\\sample\\shape\\ShapeMetadata.shp',
   productType: LAYER_3D_PRODUCT_TYPE_LIST[0],
-  classification: 'abc123',
+  classification: '4',
   region: ['France'],
 };
+
+const MANDATORY_FIELDS = ['modelPath', 'productShapefilePath', 'metadataShapefilePath', 'productType', 'classification', 'region'];
 
 describe('ingestion3DPayloadSchema', () => {
   const issuePaths = (payload: Record<string, unknown>): string[] => {
@@ -29,22 +31,16 @@ describe('ingestion3DPayloadSchema', () => {
     expect(issuePaths({ ...validPayload, ...override })).toEqual(['productType']);
   });
 
-  it.each(['modelPath', 'productShapefilePath', 'metadataShapefilePath', 'productType', 'classification', 'region'])(
-    'should reject a payload without the mandatory field %s',
-    (field) => {
-      const missing: Record<string, unknown> = { ...validPayload };
-      delete missing[field];
+  it.each(MANDATORY_FIELDS)('should reject a payload without the mandatory field %s', (field) => {
+    const missing: Record<string, unknown> = { ...validPayload };
+    delete missing[field];
 
-      expect(issuePaths(missing)).toEqual([field]);
-    }
-  );
+    expect(issuePaths(missing)).toEqual([field]);
+  });
 
-  it.each(['modelPath', 'productShapefilePath', 'metadataShapefilePath', 'productType', 'classification', 'region'])(
-    'should reject a payload with a null mandatory field %s',
-    (field) => {
-      expect(issuePaths({ ...validPayload, [field]: null })).toEqual([field]);
-    }
-  );
+  it.each(MANDATORY_FIELDS)('should reject a payload with a null mandatory field %s', (field) => {
+    expect(issuePaths({ ...validPayload, [field]: null })).toEqual([field]);
+  });
 
   it.each(['modelPath', 'productShapefilePath', 'metadataShapefilePath'].flatMap((field) => ['', ' ', 1].map((value) => ({ field, value }))))(
     'should reject the $field value $value',
@@ -83,19 +79,25 @@ describe('ingestion3DPayloadSchema', () => {
   });
 
   it.each([
+    { classification: '0', expected: '0' },
     { classification: '4', expected: '4' },
-    { classification: 'ABC', expected: 'ABC' },
-    { classification: ' abc123 ', expected: 'abc123' },
+    { classification: '100', expected: '100' },
+    { classification: ' 42 ', expected: '42' },
   ])('should accept the classification $classification', ({ classification, expected }) => {
     expect(ingestion3DPayloadSchema.parse({ ...validPayload, classification }).classification).toBe(expected);
   });
 
-  it.each([{ classification: '' }, { classification: ' ' }, { classification: 'not valid!' }, { classification: 4 }])(
-    'should reject the classification %o',
-    (override) => {
-      expect(issuePaths({ ...validPayload, ...override })).toEqual(['classification']);
-    }
-  );
+  it.each([
+    { classification: '' },
+    { classification: ' ' },
+    { classification: '101' },
+    { classification: '07' },
+    { classification: '-1' },
+    { classification: 'Unclassified' },
+    { classification: 4 },
+  ])('should reject the classification %o', (override) => {
+    expect(issuePaths({ ...validPayload, ...override })).toEqual(['classification']);
+  });
 
   it.each([
     { productSubType: 'mesh' },
@@ -110,12 +112,17 @@ describe('ingestion3DPayloadSchema', () => {
   it.each([
     ['productSubType', 1],
     ['description', 1],
-    ['description', 'x'.repeat(501)],
     ['description', ['text']],
     ['keywords', 1],
     ['keywords', ['city']],
   ])('should reject the optional field %s with the value %o', (field, value) => {
     expect(issuePaths({ ...validPayload, [field]: value })).toEqual([field]);
+  });
+
+  it('should accept a long description', () => {
+    const description = 'x'.repeat(5000);
+
+    expect(ingestion3DPayloadSchema.parse({ ...validPayload, description }).description).toBe(description);
   });
 
   it('should drop unknown fields', () => {
@@ -252,21 +259,3 @@ describe('ingestion3DPayloadSchema', () => {
 //   });
 // });
 /* eslint-enable vitest/no-commented-out-tests */
-
-describe('ingestion3DDeleteJobParamsSchema', () => {
-  const validJob = { modelId: '0b2f7f8e-4c8e-4f7c-9a52-6a1f3c2d9e10', productId: 'PRD', productName: 'sample' };
-
-  it('should accept the modelId, productId and productName', () => {
-    expect(ingestion3DDeleteJobParamsSchema.safeParse(validJob)).toEqual({ success: true, data: validJob });
-  });
-
-  it.each(['modelId', 'productId', 'productName'])('should reject a missing %s', (field) => {
-    const rest = Object.fromEntries(Object.entries(validJob).filter(([key]) => key !== field));
-
-    expect(ingestion3DDeleteJobParamsSchema.safeParse(rest).success).toBe(false);
-  });
-
-  it.each(['not-a-uuid', '', 123])('should reject the modelId %o', (modelId) => {
-    expect(ingestion3DDeleteJobParamsSchema.safeParse({ ...validJob, modelId }).success).toBe(false);
-  });
-});
