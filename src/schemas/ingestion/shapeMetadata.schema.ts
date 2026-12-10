@@ -7,7 +7,7 @@ import {
 } from '../../constants/ingestion';
 import { partFields, productShapefileFields, refineRecordRanges } from './metadata.schema';
 
-type Cell = 'text' | 'number' | 'list' | 'date';
+type Cell = 'text' | 'number' | 'list' | 'date' | 'geometry';
 
 interface Column {
   column: string;
@@ -50,6 +50,7 @@ const cells: Record<Cell, z.ZodTypeAny> = {
   number: z.number({ errorMap: errorMap(MESSAGES.number) }).finite(MESSAGES.number),
   list: z.string({ errorMap: errorMap(MESSAGES.list) }).transform(toList),
   date: z.preprocess(toDate, z.date({ errorMap: errorMap(MESSAGES.date) })).transform((date) => date.toISOString()),
+  geometry: z.unknown(),
 };
 
 const columnSchema = (field: z.ZodTypeAny, cell: Cell): z.ZodTypeAny => {
@@ -57,26 +58,24 @@ const columnSchema = (field: z.ZodTypeAny, cell: Cell): z.ZodTypeAny => {
   return field.isOptional() ? z.preprocess(blankToUndefined, schema.optional()) : schema;
 };
 
-type Columns<Fields> = Record<Exclude<keyof Fields, 'footprint'>, Column>;
-
-const featureSchema = <Fields extends z.ZodRawShape & { footprint: z.ZodTypeAny }>(
-  fields: Fields,
-  columns: Columns<Fields>
-): z.ZodEffects<z.ZodObject<z.ZodRawShape>, z.output<z.ZodObject<Fields>>> => {
-  const entries = Object.entries(columns) as [Exclude<keyof Fields, 'footprint'> & string, Column][];
-  const attributes = z.object(
-    Object.fromEntries(entries.map(([field, { column, cell }]) => [column, columnSchema(fields[field] as z.ZodTypeAny, cell)]))
-  );
-  return z
-    .object({ geometry: fields.footprint, properties: z.preprocess((properties) => properties ?? {}, attributes) })
-    .transform(
-      ({ geometry, properties }) =>
-        ({ ...Object.fromEntries(entries.map(([field, { column }]) => [field, properties[column]])), footprint: geometry as unknown }) as z.output<
-          z.ZodObject<Fields>
-        >
-    );
+const toRow = (feature: unknown): Record<string, unknown> => {
+  const { geometry, properties } = feature as { geometry: unknown; properties: Record<string, unknown> | null };
+  return { ...properties, geometry };
 };
 
-export const productShapefileRowSchema = featureSchema(productShapefileFields, PRODUCT_SHAPEFILE_COLUMNS).superRefine(refineRecordRanges);
+const rowSchema = <Fields extends z.ZodRawShape>(
+  fields: Fields,
+  columns: Record<keyof Fields, Column>
+): z.ZodEffects<z.ZodEffects<z.ZodObject<z.ZodRawShape>, Record<string, unknown>, unknown>, z.output<z.ZodObject<Fields>>, unknown> => {
+  const entries = Object.entries(columns) as [keyof Fields & string, Column][];
+  return z
+    .preprocess(
+      toRow,
+      z.object(Object.fromEntries(entries.map(([field, { column, cell }]) => [column, columnSchema(fields[field] as z.ZodTypeAny, cell)])))
+    )
+    .transform((row) => Object.fromEntries(entries.map(([field, { column }]) => [field, row[column]])) as z.output<z.ZodObject<Fields>>);
+};
 
-export const shapeMetadataRowSchema = featureSchema(partFields, SHAPE_METADATA_COLUMNS).superRefine(refineRecordRanges);
+export const productShapefileRowSchema = rowSchema(productShapefileFields, PRODUCT_SHAPEFILE_COLUMNS).superRefine(refineRecordRanges);
+
+export const shapeMetadataRowSchema = rowSchema(partFields, SHAPE_METADATA_COLUMNS).superRefine(refineRecordRanges);

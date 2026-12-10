@@ -43,6 +43,7 @@ export const VALIDATION_MESSAGES = {
 } as const;
 
 export const PRODUCT_SHAPEFILE_COLUMNS = {
+  footprint: { column: 'geometry', cell: 'geometry' },
   productId: { column: 'prodID', cell: 'text' },
   productName: { column: 'prodName', cell: 'text' },
   srsId: { column: 'srsId', cell: 'text' },
@@ -87,6 +88,7 @@ export const SHAPE_METADATA_COLUMNS = {
   accAlg: { column: 'accAlg', cell: 'text' },
   mean: { column: 'mean', cell: 'number' },
   std: { column: 'std', cell: 'number' },
+  footprint: { column: 'geometry', cell: 'geometry' },
 } as const;
 
 export const SHAPE_METADATA_LIST_SEPARATOR = ',';

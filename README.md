@@ -34,7 +34,7 @@ name, production time and producer; its `prodID` must be the `prodID` of Product
 
 Product.shp and ShapeMetadata.shp use the same short column names (`PRODUCT_SHAPEFILE_COLUMNS`, `SHAPE_METADATA_COLUMNS`),
 since a shapefile column name has at most 10 characters. `extractProductShapefileRow` and `extractShapeMetadataRows` read a whole
-feature: the attributes by these columns and the `footprint` from its polygon.
+feature; the `footprint` is mapped like any field, to the feature's `geometry`.
 
 ## Adding or changing a field
 

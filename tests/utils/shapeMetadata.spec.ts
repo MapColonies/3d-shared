@@ -69,12 +69,8 @@ const columnMaps: { name: string; columnMap: Record<string, { column: string }>;
 ];
 
 describe.each(columnMaps)('$name', ({ columnMap, fields }) => {
-  it('should give every field but the footprint exactly one column', () => {
-    expect(Object.keys(columnMap).sort()).toEqual(
-      Object.keys(fields)
-        .filter((field) => field !== 'footprint')
-        .sort()
-    );
+  it('should give every field exactly one column', () => {
+    expect(Object.keys(columnMap).sort()).toEqual(Object.keys(fields).sort());
   });
 
   it('should not read the same column twice', () => {

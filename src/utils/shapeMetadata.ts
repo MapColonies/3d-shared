@@ -7,13 +7,7 @@ const toColumn = (columns: Partial<Record<string, { column: string }>>, name: st
   columns[String(name)]?.column ?? String(name);
 
 const toErrors = (prefix: string, columns: Partial<Record<string, { column: string }>>, issues: z.ZodIssue[]): string[] =>
-  issues.map(
-    (issue) =>
-      `${prefix}: ${issue.path
-        .filter((name) => name !== 'properties')
-        .map((name) => toColumn(columns, name))
-        .join('.')} ${issue.message}`
-  );
+  issues.map((issue) => `${prefix}: ${issue.path.map((name) => toColumn(columns, name)).join('.')} ${issue.message}`);
 
 export const extractProductShapefileRow = (feature: ShapefileFeature): ShapeMetadataResult<ProductShapefileRow> => {
   const result = productShapefileRowSchema.safeParse(feature);
