@@ -81,6 +81,19 @@ describe('jobRecordMetadataSchema', () => {
     expect(jobRecordMetadataSchema.parse({ ...metadata, classification: ' 5 ' }).classification).toBe('5');
   });
 
+  it.each([
+    ['the end date is in the past', 'imagingTimeBeginUTC'],
+    ['the end date is in the future too', 'imagingTimeEndUTC'],
+  ])('should reject an imaging start date in the future when %s', (_case, field) => {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const dayAfter = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+    const imagingTimeEndUTC = field === 'imagingTimeBeginUTC' ? metadata.imagingTimeEndUTC : dayAfter;
+
+    const result = jobRecordMetadataSchema.safeParse({ ...metadata, imagingTimeBeginUTC: tomorrow, imagingTimeEndUTC });
+
+    expect(result.error?.issues.map((issue) => issue.path[0])).toEqual([field]);
+  });
+
   it('should reject an imaging end date in the future', () => {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
     const result = jobRecordMetadataSchema.safeParse({ ...metadata, imagingTimeEndUTC: tomorrow });
