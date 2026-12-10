@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: 3D catalog record
-  version: 1.1.0
+  version: 2.0.0
 paths: {}
 components:
   schemas:
@@ -36,7 +36,7 @@ components:
       type: string
       pattern: ^[0-9]$|^[1-9][0-9]$|^(100)$
       description: Classification of the product, a value between 0 and 100
-      example: "4"
+      example: '4'
     region:
       type: array
       items:
@@ -229,7 +229,7 @@ components:
       type: string
       minLength: 1
       description: EPSG code of the reference system
-      example: "4326"
+      example: '4326'
     srsName:
       type: string
       minLength: 1
@@ -245,7 +245,7 @@ components:
       minLength: 1
       maxLength: 20
       description: Version of the production system
-      example: "7.8"
+      example: '7.8'
     productionTimeUTC:
       type: string
       format: date-time
@@ -305,7 +305,7 @@ components:
     links:
       type: array
       items:
-        $ref: "#/components/schemas/link"
+        $ref: '#/components/schemas/link'
       description: Available links of the product
       example:
         - name: tileset
@@ -325,71 +325,71 @@ components:
       type: object
       properties:
         productType:
-          $ref: "#/components/schemas/productType"
+          $ref: '#/components/schemas/productType'
         productSubType:
-          $ref: "#/components/schemas/productSubType"
+          $ref: '#/components/schemas/productSubType'
         description:
-          $ref: "#/components/schemas/description"
+          $ref: '#/components/schemas/description'
         keywords:
-          $ref: "#/components/schemas/keywords"
+          $ref: '#/components/schemas/keywords'
         classification:
-          $ref: "#/components/schemas/classification"
+          $ref: '#/components/schemas/classification'
         region:
-          $ref: "#/components/schemas/region"
+          $ref: '#/components/schemas/region'
         productId:
-          $ref: "#/components/schemas/productId"
+          $ref: '#/components/schemas/productId'
         productName:
-          $ref: "#/components/schemas/productName"
+          $ref: '#/components/schemas/productName'
         imagingTimeBeginUTC:
-          $ref: "#/components/schemas/imagingTimeBeginUTC"
+          $ref: '#/components/schemas/imagingTimeBeginUTC'
         imagingTimeEndUTC:
-          $ref: "#/components/schemas/imagingTimeEndUTC"
+          $ref: '#/components/schemas/imagingTimeEndUTC'
         minResolutionMeter:
-          $ref: "#/components/schemas/minResolutionMeter"
+          $ref: '#/components/schemas/minResolutionMeter'
         maxResolutionMeter:
-          $ref: "#/components/schemas/maxResolutionMeter"
+          $ref: '#/components/schemas/maxResolutionMeter'
         maxAbsoluteAccuracyCEP90:
-          $ref: "#/components/schemas/maxAbsoluteAccuracyCEP90"
+          $ref: '#/components/schemas/maxAbsoluteAccuracyCEP90'
         maxAbsoluteAccuracyLEP90:
-          $ref: "#/components/schemas/maxAbsoluteAccuracyLEP90"
+          $ref: '#/components/schemas/maxAbsoluteAccuracyLEP90'
         maxAbsoluteAccuracySEP90:
-          $ref: "#/components/schemas/maxAbsoluteAccuracySEP90"
+          $ref: '#/components/schemas/maxAbsoluteAccuracySEP90'
         maxRelativeAccuracyCEP90:
-          $ref: "#/components/schemas/maxRelativeAccuracyCEP90"
+          $ref: '#/components/schemas/maxRelativeAccuracyCEP90'
         maxRelativeAccuracyLEP90:
-          $ref: "#/components/schemas/maxRelativeAccuracyLEP90"
+          $ref: '#/components/schemas/maxRelativeAccuracyLEP90'
         maxRelativeAccuracySEP90:
-          $ref: "#/components/schemas/maxRelativeAccuracySEP90"
+          $ref: '#/components/schemas/maxRelativeAccuracySEP90'
         sensors:
-          $ref: "#/components/schemas/sensors"
+          $ref: '#/components/schemas/sensors'
         footprint:
-          $ref: "#/components/schemas/footprint"
+          $ref: '#/components/schemas/footprint'
         srsId:
-          $ref: "#/components/schemas/srsId"
+          $ref: '#/components/schemas/srsId'
         srsName:
-          $ref: "#/components/schemas/srsName"
+          $ref: '#/components/schemas/srsName'
         productionSystem:
-          $ref: "#/components/schemas/productionSystem"
+          $ref: '#/components/schemas/productionSystem'
         productionSystemVersion:
-          $ref: "#/components/schemas/productionSystemVersion"
+          $ref: '#/components/schemas/productionSystemVersion'
         productionTimeUTC:
-          $ref: "#/components/schemas/productionTimeUTC"
+          $ref: '#/components/schemas/productionTimeUTC'
         producerName:
-          $ref: "#/components/schemas/producerName"
+          $ref: '#/components/schemas/producerName'
         id:
-          $ref: "#/components/schemas/id"
+          $ref: '#/components/schemas/id'
         productVersion:
-          $ref: "#/components/schemas/productVersion"
+          $ref: '#/components/schemas/productVersion'
         productStatus:
-          $ref: "#/components/schemas/productStatus"
+          $ref: '#/components/schemas/productStatus'
         type:
-          $ref: "#/components/schemas/type"
+          $ref: '#/components/schemas/type'
         links:
-          $ref: "#/components/schemas/links"
+          $ref: '#/components/schemas/links'
         insertDateUTC:
-          $ref: "#/components/schemas/insertDateUTC"
+          $ref: '#/components/schemas/insertDateUTC'
         updateDateUTC:
-          $ref: "#/components/schemas/updateDateUTC"
+          $ref: '#/components/schemas/updateDateUTC'
       required:
         - productType
         - classification
