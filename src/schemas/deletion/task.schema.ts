@@ -8,6 +8,6 @@ export const deleteFilesTaskSchema = z.object({
   paths: z.array(relativePathSchema).min(1),
 });
 
-export const modelTaskSchema = z.object({
-  modelId: recordIdSchema,
+export const recordIdTaskSchema = z.object({
+  recordId: recordIdSchema,
 });

@@ -3,7 +3,7 @@ import { relativePathSchema } from '../core/file.schema';
 import { jobRecordMetadataFields, recordIdSchema, refineRecordRanges } from './metadata.schema';
 
 export const validateShapefilesTaskSchema = z.object({
-  modelId: recordIdSchema,
+  recordId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
@@ -22,14 +22,14 @@ export const uploadFilesTaskSchema = planUploadTaskSchema.extend({
 });
 
 export const insertPartsTaskSchema = z.object({
-  modelId: recordIdSchema,
+  recordId: recordIdSchema,
   metadataShapefilePath: relativePathSchema,
 });
 
 export const jobRecordMetadataSchema = z.object(jobRecordMetadataFields).strict().superRefine(refineRecordRanges);
 
 export const insertRecordTaskSchema = z.object({
-  modelId: recordIdSchema,
+  recordId: recordIdSchema,
   tilesetFilename: z.string().trim().min(1),
   metadata: jobRecordMetadataSchema,
 });
