@@ -440,6 +440,7 @@ const productRow = (overrides: Record<string, unknown> = {}): Record<string, unk
   producer: 'ACME',
   prodSys: 'sys',
   prodVer: '1',
+  tilesVer: '1.0',
   prodDate: { year: 2025, month: 7, day: 10 },
   dateStart: { year: 2025, month: 7, day: 6 },
   dateEnd: { year: 2025, month: 7, day: 8 },
@@ -468,6 +469,7 @@ describe('extractProductShapefileRow', () => {
         producerName: 'ACME',
         productionSystem: 'sys',
         productionSystemVersion: '1',
+        tilesVersion: '1.0',
         productionTimeUTC: '2025-07-10T00:00:00.000Z',
         imagingTimeBeginUTC: '2025-07-06T00:00:00.000Z',
         imagingTimeEndUTC: '2025-07-08T00:00:00.000Z',
@@ -486,7 +488,7 @@ describe('extractProductShapefileRow', () => {
   });
 
   it('should report every mandatory attribute of an empty Product', () => {
-    const mandatory = ['prodID', 'prodName', 'srsId', 'srsName', 'producer', 'prodSys', 'prodVer', 'prodDate', 'dateStart', 'dateEnd'];
+    const mandatory = ['prodID', 'prodName', 'srsId', 'srsName', 'producer', 'prodSys', 'prodVer', 'tilesVer', 'prodDate', 'dateStart', 'dateEnd'];
 
     expect(productErrorsOf({})).toEqual(
       [...mandatory, 'minResM', 'maxResM', 'absCep90', 'absLep90', 'sensors'].map((column) => `Product: ${column} is mandatory`)
@@ -522,6 +524,10 @@ describe('extractProductShapefileRow', () => {
 
   it('should reject a production system version longer than 20 characters', () => {
     expect(productErrorsOf(productRow({ prodVer: '1'.repeat(21) }))).toEqual([expect.stringMatching(/^Product: prodVer /)]);
+  });
+
+  it.each(['0.9', '1', 'latest'])('should reject the tilesVer %o', (tilesVer) => {
+    expect(productErrorsOf(productRow({ tilesVer }))).toEqual(['Product: tilesVer must be a 3D Tiles version of 1.0 or above']);
   });
 
   it('should reject a summary whose minimum resolution is greater than its maximum', () => {

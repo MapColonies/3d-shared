@@ -228,8 +228,7 @@ components:
     tilesVersion:
       type: string
       pattern: ^[1-9][0-9]*(\.[0-9]+)+$
-      description: 3D Tiles version of the model, the asset.version of its
-        tileset.json (1.0 or above)
+      description: 3D Tiles version of the model (1.0 or above)
       example: "1.0"
     srsId:
       type: string

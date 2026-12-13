@@ -139,7 +139,7 @@ export const tilesVersionSchema = z
   .string()
   .trim()
   .regex(new RegExp(INGESTION_VALIDATIONS.tilesVersion.pattern), MESSAGES.tilesVersion)
-  .describe('3D Tiles version of the model, the asset.version of its tileset.json (1.0 or above)')
+  .describe('3D Tiles version of the model (1.0 or above)')
   .openapi('tilesVersion', { example: '1.0' });
 
 export const srsIdSchema = textSchema
@@ -282,6 +282,7 @@ export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
   producerName: true,
   productionSystem: true,
   productionSystemVersion: true,
+  tilesVersion: true,
   productionTimeUTC: true,
   imagingTimeBeginUTC: true,
   imagingTimeEndUTC: true,
@@ -294,10 +295,6 @@ export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
   maxRelativeAccuracyLEP90: true,
   maxRelativeAccuracySEP90: true,
   sensors: true,
-}).shape;
-
-export const tilesetFields = z.object(jobRecordMetadataFields).pick({
-  tilesVersion: true,
 }).shape;
 
 export const partFields = {

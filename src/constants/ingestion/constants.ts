@@ -55,6 +55,7 @@ export const PRODUCT_SHAPEFILE_COLUMNS = {
   producerName: { column: 'producer', cell: 'text' },
   productionSystem: { column: 'prodSys', cell: 'text' },
   productionSystemVersion: { column: 'prodVer', cell: 'text' },
+  tilesVersion: { column: 'tilesVer', cell: 'text' },
   productionTimeUTC: { column: 'prodDate', cell: 'date' },
   imagingTimeBeginUTC: { column: 'dateStart', cell: 'date' },
   imagingTimeEndUTC: { column: 'dateEnd', cell: 'date' },
