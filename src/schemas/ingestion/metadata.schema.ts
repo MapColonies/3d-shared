@@ -135,6 +135,13 @@ export const footprintSchema = geometrySchema.describe('Geographic demarcation o
   },
 });
 
+export const tilesVersionSchema = z
+  .string()
+  .trim()
+  .regex(new RegExp(INGESTION_VALIDATIONS.tilesVersion.pattern), MESSAGES.tilesVersion)
+  .describe('3D Tiles version of the model (1.0 or above)')
+  .openapi('tilesVersion', { example: '1.0' });
+
 export const srsIdSchema = textSchema
   .refine(isEpsgCode, MESSAGES.srsId)
   .describe('EPSG code of the reference system')
@@ -248,6 +255,7 @@ export const jobRecordMetadataFields = {
   maxRelativeAccuracySEP90: maxRelativeAccuracySEP90Schema,
   sensors: sensorsSchema,
   footprint: footprintSchema,
+  tilesVersion: tilesVersionSchema,
   srsId: srsIdSchema,
   srsName: srsNameSchema,
   productionSystem: productionSystemSchema,
@@ -274,6 +282,7 @@ export const productShapefileFields = z.object(jobRecordMetadataFields).pick({
   producerName: true,
   productionSystem: true,
   productionSystemVersion: true,
+  tilesVersion: true,
   productionTimeUTC: true,
   imagingTimeBeginUTC: true,
   imagingTimeEndUTC: true,

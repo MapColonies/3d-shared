@@ -31,6 +31,7 @@ const metadata = {
   productName: 'sample',
   productType: '3DPhotoRealistic',
   classification: '4',
+  tilesVersion: '1.0',
   srsId: '4326',
   srsName: 'WGS84GEO',
   producerName: 'ACME',
