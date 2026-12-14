@@ -26,10 +26,10 @@ Each group picks the fields that come from one source.
 | Group | Source |
 |---|---|
 | `payloadFields` | the ingestion request (client) |
-| `productShapefileFields` | Product.shp: its polygon (footprint), the product attributes and the summary of its parts |
+| `productShapefileFields` | Product.shp: its Polygon or MultiPolygon (footprint), the product attributes and the summary of its parts |
 | `catalogFields` | filled by the catalog |
 
-`partFields` are the fields of one ShapeMetadata row, one row per part with its polygon (`footprint`), stored in the parts table. Each row has its own
+`partFields` are the fields of one ShapeMetadata row, one row per part with its Polygon or MultiPolygon (`footprint`), stored in the parts table. Each row has its own
 name, production time and producer; its `prodID` must be the `prodID` of Product.shp, which links the parts to the record.
 
 Product.shp and ShapeMetadata.shp use the same short column names (`PRODUCT_SHAPEFILE_COLUMNS`, `SHAPE_METADATA_COLUMNS`),
