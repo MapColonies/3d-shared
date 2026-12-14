@@ -395,17 +395,17 @@ describe('extractShapeMetadataRows', () => {
     expect(result.success && result.data[0]?.footprint).toEqual(POLYGON);
   });
 
-  it('should reject a part whose footprint is a MultiPolygon, a part is a single Polygon', () => {
+  it('should accept a part whose footprint is a MultiPolygon', () => {
     expect(extractShapeMetadataRows([{ geometry: { type: 'MultiPolygon', coordinates: [POLYGON.coordinates] }, properties: row() }])).toMatchObject({
-      success: false,
-      errors: expect.arrayContaining(['ShapeMetadata row 1: geometry.type Invalid literal value, expected "Polygon"']) as unknown,
+      success: true,
+      data: [{ footprint: { type: 'MultiPolygon' } }],
     });
   });
 
-  it('should reject a part whose footprint is not a Polygon', () => {
+  it('should reject a part whose footprint is neither a Polygon nor a MultiPolygon', () => {
     expect(extractShapeMetadataRows([{ geometry: { type: 'Point', coordinates: [2.33, 48.85] }, properties: row() }])).toMatchObject({
       success: false,
-      errors: expect.arrayContaining(['ShapeMetadata row 1: geometry.type Invalid literal value, expected "Polygon"']) as unknown,
+      errors: [expect.stringMatching(/^ShapeMetadata row 1: geometry/)],
     });
   });
 
