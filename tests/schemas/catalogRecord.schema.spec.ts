@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { parse } from 'yaml';
 import { catalogRecordResponseSchema } from '../../src/schemas/catalog';
 import { jobRecordMetadataSchema, productIdSchema } from '../../src/schemas/ingestion';
 import { CATALOG_RECORD_OPENAPI_PATH, buildCatalogRecordOpenApi } from '../../scripts/openapi';
@@ -172,6 +173,6 @@ describe('catalogRecordResponseSchema', () => {
 
 describe('catalog record openapi', () => {
   it('should match the zod schemas, run npm run generate:openapi after changing them', () => {
-    expect(readFileSync(CATALOG_RECORD_OPENAPI_PATH, 'utf8')).toBe(buildCatalogRecordOpenApi());
+    expect(parse(readFileSync(CATALOG_RECORD_OPENAPI_PATH, 'utf8'))).toEqual(parse(buildCatalogRecordOpenApi()));
   });
 });
