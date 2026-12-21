@@ -6,3 +6,5 @@ export const jobDataSchema = z.object({
   productId: productIdSchema,
   productName: productNameSchema,
 });
+
+export const emptyDataSchema = z.object({}).strict();
