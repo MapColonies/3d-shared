@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { JOB_TYPES, STAGE_TYPES } from '../../constants/core';
-import type { emptyDataSchema, jobDataSchema } from '../../schemas/core/job.schema';
+import type { jobDataSchema } from '../../schemas/core/job.schema';
 import type { Extract3tzStage, FinalizeIngestionStage, MetadataShapefileStage, UploadFilesTask, UploadStage } from '../ingestion/stage';
 import type { DeleteFilesStage } from '../deletion/stage';
 
@@ -18,7 +18,7 @@ interface StageDefinition<StageData, TaskData = EmptyData> {
 }
 
 export type JobData3D = z.input<typeof jobDataSchema>;
-export type EmptyData = z.input<typeof emptyDataSchema>;
+export type EmptyData = Record<string, never>;
 
 export interface Jobs3D {
   [JOB_TYPES.ingestion]: JobDefinition<JobData3D>;
