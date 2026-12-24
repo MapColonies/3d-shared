@@ -2,12 +2,12 @@ import { describe, it, expect } from 'vitest';
 import {
   deleteFilesStageSchema,
   emptyDataSchema,
-  extract3tzStageSchema,
   finalizeIngestionStageSchema,
+  ingestionJobDataSchema,
   jobDataSchema,
   metadataShapefileStageSchema,
+  sourceDestSchema,
   uploadFilesTaskSchema,
-  uploadStageSchema,
 } from '../../src/schemas';
 import { relativePathSchema } from '../../src/schemas/core/file.schema';
 
@@ -76,59 +76,68 @@ describe('relativePathSchema', () => {
 describe('stage and task schemas', () => {
   it.each([
     ['validation / insert-parts stage', metadataShapefileStageSchema, { metadataShapefilePath: 'sample/shape/ShapeMetadata.shp' }],
-    ['extract-3tz stage', extract3tzStageSchema, { archivePath: 'sample/data/model.3tz', tempDir: recordId }],
-    ['create-upload-tasks / upload-files stage', uploadStageSchema, { sourceDir: 'sample/data', s3KeyPrefix: recordId }],
-    ['upload-files task', uploadFilesTaskSchema, { keys: ['tileset.json', 'tiles/0.b3dm'] }],
-    ['delete-extracted-3tz stage', deleteFilesStageSchema, { storageProvider: 'FS', paths: [recordId] }],
-    ['delete-files stage', deleteFilesStageSchema, { storageProvider: 'S3', paths: [recordId] }],
-    ['finalize (ingestion) stage', finalizeIngestionStageSchema, { tilesetFilename: 'tileset.json', metadata }],
+    ['extract-3tz stage', sourceDestSchema, { source: 'sample/data/model.3tz', dest: recordId }],
+    ['create-upload-tasks / upload-files stage', sourceDestSchema, { source: 'sample/data', dest: recordId }],
+    ['upload-files task', uploadFilesTaskSchema, { files: [{ source: 'sample/data/tiles/0.b3dm', dest: `${recordId}/tiles/0.b3dm` }] }],
+    ['delete-extracted-3tz stage', deleteFilesStageSchema, { storageProvider: 'FS', dir: recordId }],
+    ['delete-files stage', deleteFilesStageSchema, { storageProvider: 'S3', dir: recordId }],
+    ['finalize (ingestion) stage', finalizeIngestionStageSchema, { tilesetPath: `${recordId}/tileset.json` }],
     ['delete-parts / finalize (delete) stage and every single task', emptyDataSchema, {}],
   ])('should accept the %s data', (_name, schema, data) => {
     expect(schema.safeParse(data).success).toBe(true);
   });
 
-  it('should reject an upload-files task without keys', () => {
-    expect(uploadFilesTaskSchema.safeParse({ keys: [] }).success).toBe(false);
+  it.each([
+    ['no files', []],
+    ['a file without a dest', [{ source: 'sample/data/tileset.json' }]],
+    ['a file without a source', [{ dest: `${recordId}/tileset.json` }]],
+  ])('should reject an upload-files task with %s', (_name, files) => {
+    expect(uploadFilesTaskSchema.safeParse({ files }).success).toBe(false);
   });
 
   it('should reject an unknown storage provider', () => {
-    expect(deleteFilesStageSchema.safeParse({ storageProvider: 'GPKG', paths: ['a'] }).success).toBe(false);
+    expect(deleteFilesStageSchema.safeParse({ storageProvider: 'GPKG', dir: 'a' }).success).toBe(false);
   });
 
-  it('should reject a non uuid s3KeyPrefix', () => {
-    expect(uploadStageSchema.safeParse({ sourceDir: 'sample/data', s3KeyPrefix: 'sample' }).success).toBe(false);
+  it.each(['', '../other', '/mnt/share'])('should reject deleting the dir %o', (dir) => {
+    expect(deleteFilesStageSchema.safeParse({ storageProvider: 'FS', dir }).success).toBe(false);
   });
 
   it('should reject a recordId in the stage or task data, since it lives in the job data', () => {
     expect(emptyDataSchema.safeParse({ recordId }).success).toBe(false);
   });
+});
 
-  it('should reject record dates that are not ISO date-times', () => {
-    const stage = { tilesetFilename: 'tileset.json', metadata: { ...metadata, imagingTimeBeginUTC: '06/07/2025' } };
+describe('ingestionJobDataSchema', () => {
+  const ingestionJobData = (changes: Record<string, unknown> = {}): unknown => ({
+    recordId,
+    productId: 'PRD',
+    productName: 'sample',
+    metadata: { ...metadata, ...changes },
+  });
 
-    expect(finalizeIngestionStageSchema.safeParse(stage).success).toBe(false);
+  it('should accept the job identity with the record metadata', () => {
+    expect(ingestionJobDataSchema.safeParse(ingestionJobData()).success).toBe(true);
+  });
+
+  it('should reject a job without metadata', () => {
+    expect(ingestionJobDataSchema.safeParse({ recordId, productId: 'PRD', productName: 'sample' }).success).toBe(false);
   });
 
   it('should compare the imaging dates in time and not as text', () => {
     const changes = { imagingTimeBeginUTC: '2025-07-08T02:00:00+03:00', imagingTimeEndUTC: '2025-07-08T00:00:00.000Z' };
-    const stage = { tilesetFilename: 'tileset.json', metadata: { ...metadata, ...changes } };
 
-    expect(finalizeIngestionStageSchema.safeParse(stage).success).toBe(true);
-  });
-
-  const finalizeIngestion = (changes: Record<string, unknown>): unknown => ({
-    tilesetFilename: 'tileset.json',
-    metadata: { ...metadata, ...changes },
+    expect(ingestionJobDataSchema.safeParse(ingestionJobData(changes)).success).toBe(true);
   });
 
   it('should trim the record product id and collapse repeated whitespace in the product name', () => {
-    const result = finalizeIngestionStageSchema.parse(finalizeIngestion({ productId: ' PRD_north ', productName: 'sample   north' }));
+    const result = ingestionJobDataSchema.parse(ingestionJobData({ productId: ' PRD_north ', productName: 'sample   north' }));
 
     expect(result.metadata).toMatchObject({ productId: 'PRD_north', productName: 'sample north' });
   });
 
   it('should accept a production date with a time zone offset', () => {
-    expect(finalizeIngestionStageSchema.safeParse(finalizeIngestion({ productionTimeUTC: '2025-07-10T00:00:00+03:00' })).success).toBe(true);
+    expect(ingestionJobDataSchema.safeParse(ingestionJobData({ productionTimeUTC: '2025-07-10T00:00:00+03:00' })).success).toBe(true);
   });
 
   it.each([
@@ -141,16 +150,12 @@ describe('stage and task schemas', () => {
     ['productName', { productName: 'a'.repeat(121) }],
     ['productBBox', { productBBox: '1,2,3,4' }],
     ['productId', { productId: 'PRD north' }],
+    ['imagingTimeBeginUTC', { imagingTimeBeginUTC: '06/07/2025' }],
+    ['productType', { productType: 'ORTHOPHOTO' }],
     ['srsId', { srsId: '99999' }],
     ['srsId', { srsId: 'EPSG:4326' }],
-  ])('should reject finalize metadata with an invalid %s', (_field, changes) => {
-    expect(finalizeIngestionStageSchema.safeParse(finalizeIngestion(changes)).success).toBe(false);
-  });
-
-  it('should reject a finalize stage whose metadata has an unknown product type', () => {
-    const data = { tilesetFilename: 'tileset.json', metadata: { ...metadata, productType: 'ORTHOPHOTO' } };
-
-    expect(finalizeIngestionStageSchema.safeParse(data).success).toBe(false);
+  ])('should reject metadata with an invalid %s', (_field, changes) => {
+    expect(ingestionJobDataSchema.safeParse(ingestionJobData(changes)).success).toBe(false);
   });
 });
 
