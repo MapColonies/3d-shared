@@ -1,6 +1,6 @@
 # 3d-shared
 
-Shared contracts of the 3D services: the ingestion request, the Product and ShapeMetadata shapefiles, the Jobnik jobs and tasks, and the catalog record.
+Shared contracts of the 3D services: the ingestion request, the Product and ShapeMetadata shapefiles, the Jobnik jobs, stages and tasks, and the catalog record.
 
 ## Where things live
 
@@ -12,8 +12,8 @@ Shared contracts of the 3D services: the ingestion request, the Product and Shap
 | Ingestion request | `src/schemas/ingestion/payload.schema.ts` |
 | Product and ShapeMetadata rows (built from the column maps and the field rules) | `src/schemas/ingestion/shapeMetadata.schema.ts` |
 | Jobnik job data | `src/schemas/core/job.schema.ts` |
-| Jobnik ingestion tasks | `src/schemas/ingestion/task.schema.ts` |
-| Jobnik delete tasks (the ingestion cleanup stage reuses delete files) | `src/schemas/deletion/task.schema.ts` |
+| Jobnik ingestion stage and task data | `src/schemas/ingestion/stage.schema.ts` |
+| Jobnik delete stage data (the ingestion cleanup stage reuses delete files) | `src/schemas/deletion/stage.schema.ts` |
 | Catalog record returned by the catalog | `src/schemas/catalog/record.schema.ts` |
 | Types | `src/types/<folder>/<schema name>.ts`, inferred from the schemas |
 | Helpers | `src/utils/*.ts` |
