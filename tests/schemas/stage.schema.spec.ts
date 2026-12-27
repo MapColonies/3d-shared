@@ -99,8 +99,16 @@ describe('stage and task schemas', () => {
     expect(deleteFilesStageSchema.safeParse({ storageProvider: 'GPKG', dir: 'a' }).success).toBe(false);
   });
 
-  it.each(['', '../other', '/mnt/share'])('should reject deleting the dir %o', (dir) => {
+  it.each(['', '../other', '/mnt/share', '.', './', '.\\', './.', './/', ' . '])('should reject deleting the dir %o', (dir) => {
     expect(deleteFilesStageSchema.safeParse({ storageProvider: 'FS', dir }).success).toBe(false);
+  });
+
+  it.each([recordId, `./${recordId}`, `${recordId}/`, '.hidden'])('should accept deleting the dir %o', (dir) => {
+    expect(deleteFilesStageSchema.safeParse({ storageProvider: 'FS', dir }).success).toBe(true);
+  });
+
+  it('should accept the storage root as a source, since a model can sit there', () => {
+    expect(sourceDestSchema.safeParse({ source: '.', dest: recordId }).success).toBe(true);
   });
 
   it('should reject a recordId in the stage or task data, since it lives in the job data', () => {
