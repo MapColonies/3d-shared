@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { JOB_TYPES, STAGE_TYPES } from '../../constants/core';
 import type { ingestionJobDataSchema, jobDataSchema, jobRecordMetadataSchema } from '../../schemas/core/job.schema';
 import type { FinalizeIngestionStage, MetadataShapefileStage, SourceDest, UploadFilesTask } from '../ingestion/stage';
-import type { DeleteFilesStage } from '../deletion/stage';
+import type { DeleteFilesStage, FinalizeDeleteStage } from '../deletion/stage';
 
 type Metadata = Record<string, unknown>;
 
@@ -34,7 +34,7 @@ export interface Stages3D {
   [STAGE_TYPES.uploadFiles]: StageDefinition<SourceDest, UploadFilesTask>;
   [STAGE_TYPES.deleteExtracted3tz]: StageDefinition<DeleteFilesStage>;
   [STAGE_TYPES.insertParts]: StageDefinition<MetadataShapefileStage>;
-  [STAGE_TYPES.finalize]: StageDefinition<FinalizeIngestionStage | EmptyData>;
+  [STAGE_TYPES.finalize]: StageDefinition<FinalizeIngestionStage | FinalizeDeleteStage>;
   [STAGE_TYPES.deleteFiles]: StageDefinition<DeleteFilesStage>;
   [STAGE_TYPES.deleteParts]: StageDefinition<EmptyData>;
 }
